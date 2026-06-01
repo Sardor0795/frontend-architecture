@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Complete Frontend Architecture Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d0f17; --panel: #161a26; --panel2: #1d2230; --panel3: #2a3142;
+  --acc: #6ee7b7; --acc2: #f0abfc; --acc3: #93c5fd; --acc4: #fcd34d; --acc5: #fca5a5;
+  --txt: #eef1f7; --txt2: #9aa3b5; --txt3: #cbd2e0; --border: #2b3242;
+  --code: #0a0c14;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--txt); line-height: 1.7; }
+
+#shell { display: flex; min-height: 100vh; }
+#sidebar { width: 280px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 0; }
+.brand { padding: 0 22px 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.brand .kicker { font-size: 11px; letter-spacing: 3px; color: var(--acc); text-transform: uppercase; font-weight: 700; }
+.brand h1 { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 1.3; }
+.brand .sub { font-size: 12px; color: var(--txt2); margin-top: 6px; }
+.nav-group { padding: 8px 0; }
+.nav-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--txt2); padding: 6px 22px; }
+.nav-link { display: block; padding: 8px 22px; color: var(--txt2); text-decoration: none; font-size: 13px; border-left: 3px solid transparent; transition: all .15s; }
+.nav-link:hover { background: rgba(110,231,183,.06); color: var(--txt3); }
+.nav-link.active { background: rgba(110,231,183,.1); color: var(--acc); border-left-color: var(--acc); font-weight: 600; }
+.nav-link .n { display: inline-block; width: 26px; color: var(--acc2); font-family: 'Fira Code', monospace; font-size: 12px; }
+
+#main { flex: 1; max-width: 900px; margin: 0 auto; padding: 0 0 120px; }
+.topbar { position: sticky; top: 0; background: rgba(13,15,23,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 14px 40px; z-index: 50; display: flex; align-items: center; gap: 16px; }
+.topbar .prog-wrap { flex: 1; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+.topbar .prog-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .3s; }
+.topbar .prog-txt { font-size: 12px; color: var(--txt2); font-family: 'Fira Code', monospace; white-space: nowrap; }
+
+section { padding: 48px 40px 0; scroll-margin-top: 70px; }
+.tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--acc); font-weight: 700; }
+section h2 { font-size: 30px; font-weight: 800; margin: 8px 0 6px; line-height: 1.2; }
+section h2 .emoji { margin-right: 8px; }
+.intro { font-size: 16px; color: var(--txt2); border-left: 3px solid var(--acc); padding-left: 16px; margin: 18px 0 28px; }
+h3 { font-size: 21px; font-weight: 700; margin: 38px 0 12px; color: #fff; }
+h3::before { content: "› "; color: var(--acc2); }
+h4 { font-size: 16px; font-weight: 600; margin: 24px 0 8px; color: var(--acc3); }
+p { color: var(--txt3); margin-bottom: 14px; font-size: 15px; }
+p strong, li strong { color: #fff; font-weight: 600; }
+ul, ol { margin: 0 0 16px 22px; }
+li { color: var(--txt3); margin-bottom: 7px; font-size: 15px; }
+code { font-family: 'Fira Code', monospace; background: var(--panel3); color: var(--acc); padding: 2px 7px; border-radius: 5px; font-size: 13px; }
+
+.analogy { background: linear-gradient(135deg, rgba(240,171,252,.08), rgba(110,231,183,.05)); border: 1px solid rgba(240,171,252,.22); border-radius: 12px; padding: 18px 22px; margin: 18px 0; }
+.analogy .label { font-size: 12px; font-weight: 700; color: var(--acc2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.analogy p { margin-bottom: 0; }
+
+.code { background: var(--code); border: 1px solid var(--border); border-radius: 12px; margin: 16px 0 24px; overflow: hidden; }
+.code .head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel2); border-bottom: 1px solid var(--border); }
+.code .lang { font-size: 11px; letter-spacing: 1px; color: var(--acc); font-family: 'Fira Code', monospace; }
+.code .copy { font-size: 11px; color: var(--txt2); background: none; border: 1px solid var(--border); border-radius: 5px; padding: 3px 10px; cursor: pointer; font-family: 'Fira Code', monospace; transition: all .15s; }
+.code .copy:hover { background: var(--panel3); color: var(--txt); }
+.code pre { padding: 18px 20px; overflow-x: auto; margin: 0; }
+.code code { background: none; color: var(--txt); padding: 0; font-size: 13px; line-height: 1.75; display: block; }
+.dir { color: var(--acc3); } .file { color: var(--txt3); } .cmt { color: #5a6478; font-style: italic; }
+.kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}.op{color:#89ddff}.pr{color:#80cbc4}.tg{color:#f07178}.var{color:#eef1f7}.obj{color:#ffcb6b}
+.hl { color: var(--acc); font-weight: 600; }
+
+.note { border-radius: 12px; padding: 14px 18px; margin: 16px 0; border-left: 4px solid; display: flex; gap: 12px; align-items: flex-start; }
+.note .ico { font-size: 18px; flex-shrink: 0; }
+.note .body { font-size: 14px; }
+.note.info { background: rgba(147,197,253,.07); border-color: var(--acc3); }
+.note.warn { background: rgba(252,211,77,.08); border-color: var(--acc4); }
+.note.ok { background: rgba(110,231,183,.08); border-color: var(--acc); }
+.note.pro { background: rgba(240,171,252,.08); border-color: var(--acc2); }
+.note.bad { background: rgba(252,165,165,.08); border-color: var(--acc5); }
+
+table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; }
+th { text-align: left; padding: 10px 14px; background: var(--panel2); border: 1px solid var(--border); color: var(--acc); font-weight: 600; }
+td { padding: 9px 14px; border: 1px solid var(--border); color: var(--txt3); vertical-align: top; }
+tr:hover td { background: rgba(255,255,255,.02); }
+.y { color: var(--acc); font-weight: 600; } .nn { color: var(--acc5); } .mid { color: var(--acc4); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 14px; margin: 16px 0 24px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.card h5 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.card ul { margin: 0 0 0 18px; } .card li { font-size: 13px; margin-bottom: 5px; }
+
+.ex { background: var(--panel); border: 1px solid var(--acc2); border-radius: 14px; padding: 22px; margin: 28px 0; }
+.ex .eh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ex .enum { background: var(--acc2); color: #0d0f17; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; font-family: 'Fira Code', monospace; }
+.ex .etitle { font-size: 17px; font-weight: 700; color: #fff; }
+.ex .edesc { font-size: 14px; color: var(--txt2); margin-bottom: 14px; }
+.ex ul { list-style: none; margin: 0; padding: 0; }
+.ex li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.ex li:last-child { border-bottom: none; }
+.chk { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all .15s; margin-top: 1px; }
+.chk.done { background: var(--acc); border-color: var(--acc); color: #0d0f17; }
+.ex li.done span:last-child { text-decoration: line-through; color: var(--txt2); }
+
+.divider { height: 1px; background: var(--border); margin: 40px 0; }
+.up { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--acc); text-decoration: none; }
+.pill { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 11px; margin: 2px 3px 2px 0; border: 1px solid; }
+.pill.g { color: var(--acc); border-color: rgba(110,231,183,.3); background: rgba(110,231,183,.08); }
+.pill.b { color: var(--acc3); border-color: rgba(147,197,253,.3); background: rgba(147,197,253,.08); }
+.pill.p { color: var(--acc2); border-color: rgba(240,171,252,.3); background: rgba(240,171,252,.08); }
+
+@media (max-width: 860px) {
+  #sidebar { display: none; }
+  section { padding: 32px 18px 0; }
+  .topbar { padding: 12px 18px; }
+  section h2 { font-size: 24px; }
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--panel3); border-radius: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+</style>
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="kicker">Frontend · ARCH</div>
+      <h1>The Complete Frontend Architecture Course</h1>
+      <div class="sub">From folder structures to micro-frontends — every architecture, fully explained.</div>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <div class="nav-label">Foundations</div>
+        <a class="nav-link" href="#s0"><span class="n">00</span>What architecture is</a>
+        <a class="nav-link" href="#s1"><span class="n">01</span>By-type vs by-feature</a>
+        <a class="nav-link" href="#s2"><span class="n">02</span>The 3 core principles</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Component level</div>
+        <a class="nav-link" href="#s3"><span class="n">03</span>Component-driven</a>
+        <a class="nav-link" href="#s4"><span class="n">04</span>Atomic Design</a>
+        <a class="nav-link" href="#s5"><span class="n">05</span>Container / hooks</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">App level</div>
+        <a class="nav-link" href="#s6"><span class="n">06</span>Layered / Clean</a>
+        <a class="nav-link" href="#s7"><span class="n">07</span>Feature-Sliced Design</a>
+        <a class="nav-link" href="#s8"><span class="n">08</span>MVC · MVVM · Flux</a>
+        <a class="nav-link" href="#s9"><span class="n">09</span>State architecture</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">System level</div>
+        <a class="nav-link" href="#s10"><span class="n">10</span>Modular monolith</a>
+        <a class="nav-link" href="#s11"><span class="n">11</span>Micro-frontends</a>
+        <a class="nav-link" href="#s12"><span class="n">12</span>Monorepo vs Polyrepo</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Wrap-up</div>
+        <a class="nav-link" href="#s13"><span class="n">13</span>Compare & choose</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <span class="prog-txt" id="ptxt">Section 1 / 14</span>
+      <div class="prog-wrap"><div class="prog-bar" id="pbar"></div></div>
+      <span class="prog-txt" id="ptasks">0 tasks</span>
+    </div>
+
+<!-- ===== 0 ===== -->
+<section id="s0">
+  <div class="tag">Foundations · 00</div>
+  <h2><span class="emoji">🏛️</span>What frontend architecture actually is</h2>
+  <p class="intro">Architecture is not a library or a framework. It's the set of decisions about <strong>how you organize code so it stays understandable and changeable as it grows</strong>. Same React, same code — wildly different outcomes depending on architecture.</p>
+
+  <p>Every app works on day one when it's small. Architecture is about day 400, when there are 50 features, 5 developers, and a bug report that says "the cart total is wrong sometimes." Good architecture means you know <em>exactly where to look</em> and changing one thing doesn't break three others.</p>
+
+  <div class="analogy">
+    <div class="label">A city vs a pile of bricks</div>
+    <p>You can build a house with a pile of bricks. But a <em>city</em> needs zoning: residential here, commercial there, roads connecting them, rules about what can be built where. Frontend architecture is zoning for your code — deciding what lives where, what's allowed to talk to what, and which direction dependencies flow. Without zoning, every new building (feature) makes the city harder to navigate.</p>
+  </div>
+
+  <h3>What architecture decisions actually cover</h3>
+  <ul>
+    <li><strong>Folder structure</strong> — how files are grouped (by type? by feature? by layer?).</li>
+    <li><strong>Boundaries</strong> — what code is allowed to import what. The rules that prevent spaghetti.</li>
+    <li><strong>Dependency direction</strong> — which way the arrows point. Should UI depend on business logic, or the reverse?</li>
+    <li><strong>Layers</strong> — separating UI, state, business rules, and data access so each can change independently.</li>
+    <li><strong>Scale strategy</strong> — one app or many? one repo or many? (monolith, micro-frontends, monorepo).</li>
+  </ul>
+
+  <h3>The symptoms of bad architecture</h3>
+  <div class="note bad"><span class="ico">🚨</span><div class="body">You'll recognize these: changing a button breaks an unrelated page. Nobody knows where to add a new feature. The same logic is copy-pasted in 6 places. A "small" change touches 20 files. New developers take weeks to find anything. Every one of these is an architecture problem, not a code-quality problem.</div></div>
+
+  <h3>The one rule above all others</h3>
+  <p><strong>Architecture is about managing dependencies.</strong> Almost every pattern in this course exists to answer one question: <em>"what is allowed to depend on what, and in which direction?"</em> Keep that lens and the rest follows.</p>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 00</span><span class="etitle">Diagnose before you build</span></div>
+    <div class="edesc">Look at any project you've worked on (or a tutorial repo) and answer:</div>
+    <ul>
+      <li><span class="chk"></span><span>Are files grouped by type (components/, hooks/) or by feature?</span></li>
+      <li><span class="chk"></span><span>If you had to add a "wishlist" feature, would you know exactly where it goes?</span></li>
+      <li><span class="chk"></span><span>Is there any logic copy-pasted in multiple files?</span></li>
+      <li><span class="chk"></span><span>Does the UI talk to the API directly, or through a layer?</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 1 ===== -->
+<section id="s1">
+  <div class="tag">Foundations · 01</div>
+  <h2><span class="emoji">📁</span>By-type vs by-feature</h2>
+  <p class="intro">This is the very first architectural fork every project faces, and the one most people get wrong by default. How do you group your files?</p>
+
+  <h3>Group by type (the default — and the trap)</h3>
+  <p>Most tutorials organize files by <em>what kind of thing</em> they are: all components together, all hooks together, all services together.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Group by type</span></div>
+    <pre><code><span class="dir">src/</span>
+├── <span class="dir">components/</span>      <span class="cmt"># ALL components from every feature</span>
+│   ├── <span class="file">LoginForm.jsx</span>
+│   ├── <span class="file">ProductCard.jsx</span>
+│   ├── <span class="file">CartItem.jsx</span>
+│   └── <span class="file">... 80 more files</span>
+├── <span class="dir">hooks/</span>           <span class="cmt"># ALL hooks</span>
+├── <span class="dir">services/</span>        <span class="cmt"># ALL api calls</span>
+└── <span class="dir">utils/</span></code></pre>
+  </div>
+  <p>It feels tidy at first. The problem appears at scale: a single feature like "cart" is now <strong>scattered across 5 folders</strong>. To understand the cart you open components/, hooks/, services/, utils/, types/ — hunting pieces everywhere. Adding a feature means touching many folders. Deleting a feature is a scavenger hunt.</p>
+  <div class="note bad"><span class="ico">⚠️</span><div class="body"><strong>The core flaw:</strong> code that changes together lives apart. Features are the unit of work, but by-type organization splits every feature into fragments. This is sometimes called the "everything is everywhere" problem.</div></div>
+
+  <h3>Group by feature (what scales)</h3>
+  <p>Group files by <em>what part of the app they belong to</em>. Everything for the cart lives in one cart folder.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Group by feature</span></div>
+    <pre><code><span class="dir">src/</span>
+├── <span class="dir">features/</span>
+│   ├── <span class="dir">cart/</span>              <span class="cmt"># EVERYTHING cart-related, together</span>
+│   │   ├── <span class="file">CartItem.jsx</span>
+│   │   ├── <span class="file">useCart.js</span>
+│   │   ├── <span class="file">cartService.js</span>
+│   │   └── <span class="file">cart.types.js</span>
+│   ├── <span class="dir">products/</span>
+│   └── <span class="dir">auth/</span>
+└── <span class="dir">shared/</span>             <span class="cmt"># truly reusable across features</span></code></pre>
+  </div>
+  <p>Now a feature is one folder. To understand cart, open one place. To delete cart, delete one folder. To add a feature, create a new sibling folder without touching anything else. This <strong>colocation</strong> — keeping things that change together physically close — is the single highest-leverage architectural habit.</p>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>The rule of thumb:</strong> "Things that change together should live together." Feature-folders make that automatic. Feature-Sliced Design (Section 07) is essentially this idea, formalized with strict rules.</div></div>
+
+  <table>
+    <tr><th>Aspect</th><th>By type</th><th>By feature</th></tr>
+    <tr><td>Small project</td><td class="y">Fine</td><td class="mid">Slight overhead</td></tr>
+    <tr><td>Large project</td><td class="nn">Becomes chaos</td><td class="y">Scales well</td></tr>
+    <tr><td>Add a feature</td><td class="nn">Touch many folders</td><td class="y">One new folder</td></tr>
+    <tr><td>Delete a feature</td><td class="nn">Hunt everywhere</td><td class="y">Delete one folder</td></tr>
+    <tr><td>Onboarding</td><td class="nn">Confusing</td><td class="y">Self-documenting</td></tr>
+  </table>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 01</span><span class="etitle">Refactor in your head</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Take a by-type project and sketch how you'd regroup it by feature.</span></li>
+      <li><span class="chk"></span><span>Identify which files are truly "shared" vs feature-specific.</span></li>
+      <li><span class="chk"></span><span>List one feature and write down every file it would contain.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 2 ===== -->
+<section id="s2">
+  <div class="tag">Foundations · 02</div>
+  <h2><span class="emoji">🧭</span>The 3 principles every architecture is built on</h2>
+  <p class="intro">Before specific architectures, learn the three ideas they all share. Once you see them, FSD, Clean Architecture, and the rest become variations on the same theme.</p>
+
+  <h3>1 · Separation of concerns</h3>
+  <p>Each piece of code should do <strong>one job</strong>. UI rendering, business rules, data fetching, and state management are <em>different concerns</em> and should live in different places. When they're tangled, you can't change one without risking the others.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Tangled vs separated</span></div>
+    <pre><code><span class="cmt">// ❌ Everything in one component: fetching + rules + UI</span>
+<span class="kw">function</span> <span class="fn">Cart</span>() {
+  <span class="cmt">// data fetching here, price calculation here, JSX here...</span>
+  <span class="cmt">// change the tax rule → you edit a UI component 😬</span>
+}
+
+<span class="cmt">// ✅ Separated concerns</span>
+<span class="cmt">//   cartService.js  → fetching</span>
+<span class="cmt">//   cartLogic.js    → business rules (totals, tax)</span>
+<span class="cmt">//   useCart.js      → state</span>
+<span class="cmt">//   Cart.jsx        → only renders</span></code></pre>
+  </div>
+
+  <h3>2 · Dependency direction (the "stable core" rule)</h3>
+  <p>Dependencies should point <strong>from volatile code toward stable code</strong> — never the reverse. UI changes constantly; business rules change rarely. So UI may depend on business logic, but business logic must never depend on UI.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Which way the arrows point</span></div>
+    <pre><code>  Pages / UI        <span class="cmt"># changes weekly (volatile)</span>
+      │ depends on
+      ▼
+  Features / logic  <span class="cmt"># changes monthly</span>
+      │ depends on
+      ▼
+  Entities / domain <span class="cmt"># changes rarely (stable core)</span>
+
+<span class="hl"># Arrows ALWAYS point down toward stability.</span>
+<span class="hl"># If an arrow points up, you have a design smell.</span></code></pre>
+  </div>
+  <div class="note pro"><span class="ico">🧠</span><div class="body">This is why "the UI imports from the domain" is healthy, but "the domain imports from a React component" is a red flag. The stable core should never know about the volatile shell. Almost every layered architecture is just a strict version of this rule.</div></div>
+
+  <h3>3 · Encapsulation via a public API</h3>
+  <p>A module should expose <strong>only what others need</strong> and hide the rest. In feature folders this is done with an <code>index.js</code> that re-exports the public pieces. Outsiders import from the folder's index; they're not allowed to reach into internal files.</p>
+  <div class="code">
+    <div class="head"><span class="lang">features/cart/index.js — the public door</span></div>
+    <pre><code><span class="cmt">// Only these are public:</span>
+<span class="kw">export</span> { Cart } <span class="kw">from</span> <span class="str">'./ui/Cart'</span>
+<span class="kw">export</span> { useCart } <span class="kw">from</span> <span class="str">'./model/useCart'</span>
+<span class="cmt">// cartService, helpers, etc. stay PRIVATE — not exported</span>
+
+<span class="cmt">// Elsewhere:</span>
+<span class="kw">import</span> { Cart } <span class="kw">from</span> <span class="str">'@/features/cart'</span>      <span class="cmt">// ✅ through the door</span>
+<span class="kw">import</span> { calc } <span class="kw">from</span> <span class="str">'@/features/cart/lib/calc'</span> <span class="cmt">// ❌ reaching inside</span></code></pre>
+  </div>
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>Why this matters:</strong> if outsiders only depend on your public API, you can freely rearrange a feature's internals without breaking anyone. The folder becomes a black box with a small, intentional surface — exactly like a well-designed function.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 02</span><span class="etitle">Spot the principles</span></div>
+    <ul>
+      <li><span class="chk"></span><span>In a component you've written, list its concerns. Could any be extracted?</span></li>
+      <li><span class="chk"></span><span>Find one import where an arrow points the "wrong" way (stable → volatile).</span></li>
+      <li><span class="chk"></span><span>Pick a folder and decide what its public API (index exports) should be.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 3 ===== -->
+<section id="s3">
+  <div class="tag">Component level · 03</div>
+  <h2><span class="emoji">🧱</span>Component-driven architecture</h2>
+  <p class="intro">Modern frontends are built from components — small, self-contained UI pieces. Component-driven architecture means designing the app <strong>bottom-up from reusable building blocks</strong> rather than top-down from pages.</p>
+
+  <h3>The core idea</h3>
+  <p>Instead of building a "checkout page" as one giant blob, you build small components (Button, Input, Card), compose them into bigger ones (PriceSummary, AddressForm), and compose <em>those</em> into the page. Each component is independent, testable, and reusable.</p>
+
+  <h3>The two kinds of components</h3>
+  <table>
+    <tr><th>Type</th><th>Knows about</th><th>Examples</th></tr>
+    <tr><td><strong>UI / "dumb" components</strong></td><td>Nothing about your app — pure visuals driven by props</td><td>Button, Modal, Badge, Spinner</td></tr>
+    <tr><td><strong>Feature / "smart" components</strong></td><td>Your app's data, state, business logic</td><td>CartWidget, UserProfile, CheckoutForm</td></tr>
+  </table>
+  <p>UI components go in <code>shared/</code> because they're reusable anywhere. Feature components live inside their feature folder because they're specific to it.</p>
+
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>The reusability test:</strong> "Could I drop this component into a totally different app unchanged?" If yes → it's a shared UI component. If it mentions your domain (carts, orders, users) → it belongs to a feature.</div></div>
+
+  <h3>Component composition over configuration</h3>
+  <div class="code">
+    <div class="head"><span class="lang">React — composition</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// ❌ One mega-component with 20 props controlling everything</span>
+&lt;<span class="tg">Card</span> title hasImage hasFooter footerButtons={[...]} ... /&gt;
+
+<span class="cmt">// ✅ Small pieces composed together — flexible, readable</span>
+&lt;<span class="tg">Card</span>&gt;
+  &lt;<span class="tg">Card.Header</span>&gt;Title&lt;/<span class="tg">Card.Header</span>&gt;
+  &lt;<span class="tg">Card.Body</span>&gt;...&lt;/<span class="tg">Card.Body</span>&gt;
+  &lt;<span class="tg">Card.Footer</span>&gt;&lt;<span class="tg">Button</span>&gt;Buy&lt;/<span class="tg">Button</span>&gt;&lt;/<span class="tg">Card.Footer</span>&gt;
+&lt;/<span class="tg">Card</span>&gt;</code></pre>
+  </div>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body"><strong>Storybook</strong> is the standard tool for component-driven development: you build and view each component in isolation, in every state, without running the whole app. It turns your UI components into a living, browsable catalog (a "design system").</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 03</span><span class="etitle">Think in components</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Take any screen and break it into a tree of components on paper.</span></li>
+      <li><span class="chk"></span><span>Mark each as "shared UI" or "feature" using the reusability test.</span></li>
+      <li><span class="chk"></span><span>Pick one mega-component and redesign it via composition.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 4 ===== -->
+<section id="s4">
+  <div class="tag">Component level · 04</div>
+  <h2><span class="emoji">⚛️</span>Atomic Design</h2>
+  <p class="intro">Atomic Design is a specific, popular system for organizing components by <strong>complexity level</strong>, borrowing a metaphor from chemistry. It answers "how small should a component be, and how do they nest?"</p>
+
+  <h3>The five levels</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Atomic Design hierarchy</span></div>
+    <pre><code><span class="hl">Atoms</span>       → smallest building blocks, can't be split
+              Button, Input, Label, Icon
+
+<span class="hl">Molecules</span>   → a few atoms bonded into a unit
+              SearchBar = Input + Button + Icon
+
+<span class="hl">Organisms</span>   → groups of molecules forming a section
+              Header = Logo + SearchBar + NavMenu
+
+<span class="hl">Templates</span>   → page layout/skeleton, no real data
+              "header on top, sidebar left, content right"
+
+<span class="hl">Pages</span>       → a template filled with real content/data
+              the actual Home page users see</code></pre>
+  </div>
+
+  <div class="analogy">
+    <div class="label">The chemistry metaphor</div>
+    <p>Atoms (hydrogen, oxygen) combine into molecules (water). Molecules combine into organisms (cells). The point: complex things are built from simpler things in clear tiers. Each tier only combines the tier below it — you don't skip levels.</p>
+  </div>
+
+  <h3>Folder structure</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Atomic Design folders</span></div>
+    <pre><code><span class="dir">src/components/</span>
+├── <span class="dir">atoms/</span>      <span class="file">Button.jsx  Input.jsx  Icon.jsx</span>
+├── <span class="dir">molecules/</span>  <span class="file">SearchBar.jsx  FormField.jsx</span>
+├── <span class="dir">organisms/</span>  <span class="file">Header.jsx  ProductGrid.jsx</span>
+├── <span class="dir">templates/</span>  <span class="file">DashboardLayout.jsx</span>
+└── <span class="dir">pages/</span>      <span class="file">HomePage.jsx</span></code></pre>
+  </div>
+
+  <h3>Strengths and the honest catch</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Strengths</h5><ul><li>Forces reuse from the start</li><li>Great for design systems</li><li>Shared vocabulary with designers</li><li>Pairs perfectly with Storybook</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">The catch</h5><ul><li>"Is this a molecule or organism?" debates waste time</li><li>It organizes by visual size, NOT by feature</li><li>Business logic has no clear home</li><li>Doesn't scale app structure alone</li></ul></div>
+  </div>
+
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>Common confusion cleared up:</strong> Atomic Design organizes your <em>reusable UI library</em>, not your whole app. In practice teams use Atomic Design <em>inside</em> the <code>shared/ui</code> layer, and a feature-based architecture (like FSD) for the app overall. They're complementary, not competitors — Atomic Design = component tiers, FSD = app layers.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 04</span><span class="etitle">Classify components</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Sort 10 components you know into atoms / molecules / organisms.</span></li>
+      <li><span class="chk"></span><span>Build a SearchBar molecule from an Input atom + Button atom.</span></li>
+      <li><span class="chk"></span><span>Explain why a "ProductCard" might be an organism, not an atom.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 5 ===== -->
+<section id="s5">
+  <div class="tag">Component level · 05</div>
+  <h2><span class="emoji">🔀</span>Container / Presentational & custom hooks</h2>
+  <p class="intro">A timeless pattern for keeping components clean: separate the component that <strong>fetches and manages data</strong> from the component that <strong>just displays it</strong>.</p>
+
+  <h3>The classic split</h3>
+  <ul>
+    <li><strong>Container (smart):</strong> handles data, state, effects, business logic. Renders little itself — it feeds data down.</li>
+    <li><strong>Presentational (dumb):</strong> receives data via props and renders it. No fetching, no state (or only local UI state). Pure and easy to test.</li>
+  </ul>
+  <div class="code">
+    <div class="head"><span class="lang">React — the split</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// Presentational: only props in, JSX out. Reusable & testable.</span>
+<span class="kw">function</span> <span class="fn">UserListView</span>({ users, onDelete }) {
+  <span class="kw">return</span> users.<span class="fn">map</span>(u <span class="op">=></span>
+    &lt;<span class="tg">li</span> key={u.id}&gt;{u.name}
+      &lt;<span class="tg">button</span> onClick={() <span class="op">=></span> onDelete(u.id)}&gt;x&lt;/<span class="tg">button</span>&gt;
+    &lt;/<span class="tg">li</span>&gt;)
+}
+
+<span class="cmt">// Container: knows the data, passes it down.</span>
+<span class="kw">function</span> <span class="fn">UserListContainer</span>() {
+  <span class="kw">const</span> { data, isLoading } <span class="op">=</span> <span class="fn">useUsers</span>()
+  <span class="kw">const</span> del <span class="op">=</span> <span class="fn">useDeleteUser</span>()
+  <span class="kw">if</span> (isLoading) <span class="kw">return</span> &lt;<span class="tg">Spinner</span> /&gt;
+  <span class="kw">return</span> &lt;<span class="tg">UserListView</span> users={data} onDelete={del.mutate} /&gt;
+}</code></pre>
+  </div>
+
+  <h3>The modern evolution: custom hooks</h3>
+  <p>Today the "container" role is usually a <strong>custom hook</strong> rather than a wrapper component. The hook holds the logic; the component stays presentational. This is cleaner and is the dominant React pattern now.</p>
+  <div class="code">
+    <div class="head"><span class="lang">React — logic in a hook</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// All the messy logic lives in the hook</span>
+<span class="kw">function</span> <span class="fn">useUserList</span>() {
+  <span class="kw">const</span> { data, isLoading } <span class="op">=</span> <span class="fn">useUsers</span>()
+  <span class="kw">const</span> del <span class="op">=</span> <span class="fn">useDeleteUser</span>()
+  <span class="kw">return</span> { users: data, isLoading, remove: del.mutate }
+}
+
+<span class="cmt">// The component reads like a description of the UI — no clutter</span>
+<span class="kw">function</span> <span class="fn">UserList</span>() {
+  <span class="kw">const</span> { users, isLoading, remove } <span class="op">=</span> <span class="fn">useUserList</span>()
+  <span class="kw">if</span> (isLoading) <span class="kw">return</span> &lt;<span class="tg">Spinner</span> /&gt;
+  <span class="kw">return</span> &lt;<span class="tg">UserListView</span> users={users} onDelete={remove} /&gt;
+}</code></pre>
+  </div>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>Why this is worth the habit:</strong> logic in hooks is reusable across components and unit-testable without rendering. Presentational components are trivial to preview in Storybook and never break from data changes. This is separation of concerns at the component level.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 05</span><span class="etitle">Extract the logic</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Take a component that fetches + renders and split it into a hook + view.</span></li>
+      <li><span class="chk"></span><span>Confirm the view component has zero <code>useEffect</code>/fetch left.</span></li>
+      <li><span class="chk"></span><span>Reuse the hook in a second, differently-styled view.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 6 ===== -->
+<section id="s6">
+  <div class="tag">App level · 06</div>
+  <h2><span class="emoji">🥞</span>Layered / Clean architecture</h2>
+  <p class="intro">Layered architecture organizes the app into horizontal <strong>layers</strong> by responsibility, with strict rules about which layer may depend on which. "Clean Architecture" is the most famous strict version.</p>
+
+  <h3>The typical frontend layers</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Layers (top = volatile, bottom = stable)</span></div>
+    <pre><code>┌────────────────────────────────────────┐
+│ <span class="hl">Presentation</span>  components, pages, styling │  ← changes most
+├────────────────────────────────────────┤
+│ <span class="hl">Application</span>   use-cases, app logic, state │
+├────────────────────────────────────────┤
+│ <span class="hl">Domain</span>        entities, business rules     │
+├────────────────────────────────────────┤
+│ <span class="hl">Infrastructure</span> api clients, storage, db   │  ← swappable detail
+└────────────────────────────────────────┘
+  Dependencies point INWARD/DOWN toward Domain.
+  Domain knows NOTHING about React, axios, or the DB.</code></pre>
+  </div>
+
+  <h3>What each layer does</h3>
+  <table>
+    <tr><th>Layer</th><th>Responsibility</th><th>May import from</th></tr>
+    <tr><td>Presentation</td><td>UI rendering, user events</td><td>Application</td></tr>
+    <tr><td>Application</td><td>Orchestrate use-cases ("checkout")</td><td>Domain</td></tr>
+    <tr><td>Domain</td><td>Pure business rules & types</td><td class="y">Nothing (the core)</td></tr>
+    <tr><td>Infrastructure</td><td>Talk to APIs/storage</td><td>Implements Domain interfaces</td></tr>
+  </table>
+
+  <div class="analogy">
+    <div class="label">The restaurant</div>
+    <p>Customers (Presentation) order from waiters (Application), who follow recipes (Domain). The recipe doesn't care whether ingredients come from a farm or a supplier (Infrastructure) — you can swap suppliers without rewriting recipes. The recipe is the stable core; everything else is a replaceable detail.</p>
+  </div>
+
+  <h3>The big payoff: swappable details</h3>
+  <p>Because the domain depends on <em>interfaces</em>, not concrete tools, you can swap axios for fetch, REST for GraphQL, or localStorage for IndexedDB <strong>without touching business logic</strong>. The core stays put while the edges flex.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Dependency inversion in practice</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// domain/ defines WHAT it needs, not HOW (an interface):</span>
+<span class="cmt">// interface UserRepo { getById(id): Promise&lt;User&gt; }</span>
+
+<span class="cmt">// infrastructure/ provides the HOW — swappable:</span>
+<span class="kw">const</span> <span class="fn">httpUserRepo</span> <span class="op">=</span> { <span class="fn">getById</span>: (id) <span class="op">=></span> api.<span class="fn">get</span>(<span class="str">`/users/</span><span class="op">${</span>id<span class="op">}</span><span class="str">`</span>) }
+<span class="cmt">// could swap for a mockUserRepo in tests — domain never changes</span></code></pre>
+  </div>
+
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>Be honest about cost:</strong> full Clean Architecture is heavy for typical frontends — lots of interfaces and indirection. It shines in large, long-lived, logic-heavy apps (banking, enterprise). For most apps, a <em>lite</em> version (separate API/service layer from UI, keep pure logic in plain functions) gets 80% of the benefit. Don't cargo-cult the full ceremony.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 06</span><span class="etitle">Layer an app</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Take a feature and assign each file to a layer.</span></li>
+      <li><span class="chk"></span><span>Find any place where the domain accidentally imports React or axios.</span></li>
+      <li><span class="chk"></span><span>Write a pure business-rule function (e.g. cart total + tax) with no I/O.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 7 — FSD (the headline) ===== -->
+<section id="s7">
+  <div class="tag">App level · 07 · ★ headline</div>
+  <h2><span class="emoji">🍰</span>Feature-Sliced Design (FSD)</h2>
+  <p class="intro">FSD is a modern, opinionated methodology for structuring frontend apps. It combines feature-grouping, layers, and strict import rules into one coherent system. It's become one of the most popular architectures in the React/Vue world — and the one you specifically asked about.</p>
+
+  <h3>The mental model: Layers × Slices × Segments</h3>
+  <p>FSD organizes code in a 3-dimensional grid. Once you see the grid, the whole thing clicks:</p>
+  <ul>
+    <li><strong>Layers</strong> (horizontal) — the level of responsibility. A fixed set, ordered by how "high-level" they are.</li>
+    <li><strong>Slices</strong> (vertical) — business domains within a layer (e.g. <code>user</code>, <code>product</code>, <code>cart</code>). You define these.</li>
+    <li><strong>Segments</strong> — the technical type inside a slice (<code>ui</code>, <code>model</code>, <code>api</code>, <code>lib</code>).</li>
+  </ul>
+
+  <h3>The 7 layers (top → bottom)</h3>
+  <div class="code">
+    <div class="head"><span class="lang">FSD layers, highest to lowest</span></div>
+    <pre><code><span class="hl">app</span>       → app-wide setup: providers, router, global styles
+<span class="hl">processes</span> → (optional/legacy) multi-page flows like checkout
+<span class="hl">pages</span>     → full pages, composed from widgets &amp; features
+<span class="hl">widgets</span>   → big self-contained UI blocks (Header, Sidebar, ProductList)
+<span class="hl">features</span>  → user actions that deliver value (AddToCart, LoginForm)
+<span class="hl">entities</span>  → business nouns (User, Product, Order) + their UI/model
+<span class="hl">shared</span>    → reusable, business-agnostic code (ui kit, helpers, api base)</code></pre>
+  </div>
+
+  <h3>The single most important rule</h3>
+  <div class="note pro"><span class="ico">⬇️</span><div class="body"><strong>A layer can only import from layers strictly BELOW it.</strong> <code>pages</code> can use <code>widgets</code>, <code>features</code>, <code>entities</code>, <code>shared</code>. But <code>entities</code> can <em>never</em> import from <code>features</code> or <code>pages</code>. Imports flow one direction — downward — which guarantees no circular dependencies and a predictable structure. This is principle #2 (dependency direction) from Section 02, enforced strictly.</div></div>
+
+  <h3>Slices and segments — the inside of a layer</h3>
+  <div class="code">
+    <div class="head"><span class="lang">FSD folder structure</span></div>
+    <pre><code><span class="dir">src/</span>
+├── <span class="dir">app/</span>                 <span class="cmt"># providers, router, global setup</span>
+├── <span class="dir">pages/</span>
+│   └── <span class="dir">product/</span>          <span class="cmt"># a slice (a page)</span>
+│       └── <span class="file">index.jsx</span>
+├── <span class="dir">widgets/</span>
+│   └── <span class="dir">header/</span>
+├── <span class="dir">features/</span>
+│   └── <span class="dir">add-to-cart/</span>      <span class="cmt"># a SLICE (a business domain)</span>
+│       ├── <span class="dir">ui/</span>             <span class="cmt"># SEGMENT: components</span>
+│       │   └── <span class="file">AddToCartButton.jsx</span>
+│       ├── <span class="dir">model/</span>          <span class="cmt"># SEGMENT: state, logic, stores</span>
+│       │   └── <span class="file">useAddToCart.js</span>
+│       ├── <span class="dir">api/</span>            <span class="cmt"># SEGMENT: requests for this feature</span>
+│       └── <span class="file">index.js</span>        <span class="cmt"># PUBLIC API (the only entry point)</span>
+├── <span class="dir">entities/</span>
+│   ├── <span class="dir">product/</span>          <span class="cmt"># the Product noun</span>
+│   │   ├── <span class="dir">ui/</span>  <span class="file">ProductCard.jsx</span>
+│   │   ├── <span class="dir">model/</span>  <span class="file">product.types.js</span>
+│   │   └── <span class="file">index.js</span>
+│   └── <span class="dir">user/</span>
+└── <span class="dir">shared/</span>
+    ├── <span class="dir">ui/</span>               <span class="cmt"># Button, Input (your design system)</span>
+    ├── <span class="dir">api/</span>              <span class="cmt"># the axios instance lives here</span>
+    └── <span class="dir">lib/</span>              <span class="cmt"># helpers, hooks, utils</span></code></pre>
+  </div>
+
+  <h3>The standard segments</h3>
+  <table>
+    <tr><th>Segment</th><th>Holds</th></tr>
+    <tr><td><code>ui/</code></td><td>Components, styles — the visual part of the slice</td></tr>
+    <tr><td><code>model/</code></td><td>State (stores), business logic, types, hooks</td></tr>
+    <tr><td><code>api/</code></td><td>Backend requests for this slice</td></tr>
+    <tr><td><code>lib/</code></td><td>Slice-specific helper functions</td></tr>
+    <tr><td><code>config/</code></td><td>Constants, config for the slice</td></tr>
+  </table>
+
+  <h3>Layer vs Slice — clearing the #1 confusion</h3>
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>entities vs features</strong> trips everyone up. The clean test: an <strong>entity is a noun</strong> (Product, User, Order) — a thing that exists. A <strong>feature is a verb / action</strong> that delivers user value (AddToCart, ToggleLike, Login). "Product" is an entity; "add product to cart" is a feature that <em>uses</em> the Product entity. A <strong>widget</strong> then assembles entities + features into a chunk of page (a ProductCard widget with an AddToCart button), and a <strong>page</strong> assembles widgets.</div></div>
+
+  <h3>How a real flow composes upward</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Composition example</span></div>
+    <pre><code><span class="hl">shared/ui</span>      Button, Card           <span class="cmt"># dumb building blocks</span>
+   ▲ used by
+<span class="hl">entities</span>      ProductCard (shows a Product)
+   ▲ used by
+<span class="hl">features</span>      AddToCart (a button + logic)
+   ▲ used by
+<span class="hl">widgets</span>       ProductList (cards + add buttons)
+   ▲ used by
+<span class="hl">pages</span>         CatalogPage (lays out widgets)
+   ▲ used by
+<span class="hl">app</span>           wires the router to the page</code></pre>
+  </div>
+
+  <h3>Why teams adopt FSD</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Wins</h5><ul><li>Predictable: everyone knows where code goes</li><li>Enforced boundaries = no spaghetti</li><li>Features are isolated & deletable</li><li>Scales to big teams smoothly</li><li>Onboarding is fast (one structure)</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">Costs / cautions</h5><ul><li>Learning curve at first</li><li>Overkill for tiny apps</li><li>"Is this entity or feature?" debates</li><li>More folders/boilerplate up front</li></ul></div>
+  </div>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>FSD in one sentence:</strong> group code into business <em>slices</em>, stack those slices into <em>layers</em> that may only import downward, and expose each slice through a single <em>public API</em>. It's Sections 01, 02, and 06 fused into a strict, teachable standard. Official docs: <code>feature-sliced.design</code>.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 07</span><span class="etitle">Build an FSD skeleton</span></div>
+    <div class="edesc">Sketch (or scaffold) an e-commerce app in FSD.</div>
+    <ul>
+      <li><span class="chk"></span><span>List the layers and create the 6 top folders.</span></li>
+      <li><span class="chk"></span><span>Decide: is "Order" an entity or a feature? What about "place order"?</span></li>
+      <li><span class="chk"></span><span>Create an <code>add-to-cart</code> feature with ui/ + model/ + index.js segments.</span></li>
+      <li><span class="chk"></span><span>Write the public API (index.js) exporting only the button + hook.</span></li>
+      <li><span class="chk"></span><span>Verify no import points upward (entity must not import a feature).</span></li>
+      <li><span class="chk"></span><span>Put your axios instance in <code>shared/api</code> and import it from a feature's api segment.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 8 ===== -->
+<section id="s8">
+  <div class="tag">App level · 08</div>
+  <h2><span class="emoji">🔁</span>MVC, MVVM & Flux patterns</h2>
+  <p class="intro">These are classic patterns for organizing the relationship between data, logic, and UI. You'll hear them constantly, so here's what each actually means in a frontend context.</p>
+
+  <h3>MVC — Model · View · Controller</h3>
+  <ul>
+    <li><strong>Model</strong> — the data and rules.</li>
+    <li><strong>View</strong> — what the user sees.</li>
+    <li><strong>Controller</strong> — receives user input, updates the Model, picks the View.</li>
+  </ul>
+  <p>MVC comes from server frameworks (Rails, Spring). On the frontend it's looser, but the idea — separate data, display, and the glue that handles input — is everywhere.</p>
+
+  <h3>MVVM — Model · View · ViewModel</h3>
+  <p>MVVM replaces the controller with a <strong>ViewModel</strong> that exposes data in a UI-ready shape and <strong>two-way binds</strong> to the View — change one, the other updates automatically.</p>
+  <div class="analogy">
+    <div class="label">Where you've already seen MVVM</div>
+    <p>Vue and Angular are essentially MVVM: the template (View) binds to reactive data (the ViewModel), and edits flow both ways with no manual wiring. React leans more "unidirectional" (next pattern), though hooks act ViewModel-like.</p>
+  </div>
+
+  <h3>Flux / Redux — one-way data flow</h3>
+  <p>React popularized <strong>unidirectional data flow</strong>: data moves in a single predictable loop, which makes state changes easy to trace and debug. This is the Flux pattern, and Redux is its best-known implementation.</p>
+  <div class="code">
+    <div class="head"><span class="lang">The Flux loop</span></div>
+    <pre><code>   ┌──────────────────────────────────────┐
+   │                                        ▼
+ <span class="hl">Action</span>  ──►  <span class="hl">Dispatcher/Reducer</span>  ──►  <span class="hl">Store</span>  ──►  <span class="hl">View</span>
+ "ADD_ITEM"     decides new state        holds      renders
+   ▲                                     state         │
+   └─────────────  user interacts  ◄───────────────────┘
+
+<span class="hl"># Data flows ONE way around the loop. No surprise mutations.</span></code></pre>
+  </div>
+
+  <table>
+    <tr><th>Pattern</th><th>Data flow</th><th>Typical home</th></tr>
+    <tr><td>MVC</td><td>Bidirectional, controller-mediated</td><td>Server frameworks; loose on FE</td></tr>
+    <tr><td>MVVM</td><td>Two-way binding</td><td>Vue, Angular</td></tr>
+    <tr><td>Flux / Redux</td><td class="y">One-way loop</td><td>React, predictable state</td></tr>
+  </table>
+
+  <div class="note info"><span class="ico">💡</span><div class="body">Don't over-index on labels. The shared lesson across all three: <strong>keep data, the logic that changes it, and the UI that shows it in separate, well-defined roles.</strong> That's the durable idea; the names are just different recipes for the same separation.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 08</span><span class="etitle">Map the patterns</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Draw the Flux loop for a "toggle dark mode" action.</span></li>
+      <li><span class="chk"></span><span>Explain how a React hook plays a ViewModel-ish role.</span></li>
+      <li><span class="chk"></span><span>Name which pattern Vue's two-way <code>v-model</code> belongs to.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 9 ===== -->
+<section id="s9">
+  <div class="tag">App level · 09</div>
+  <h2><span class="emoji">🗂️</span>State management architecture</h2>
+  <p class="intro">Where state lives is an architectural decision as big as folder structure. The key skill is matching the <em>kind</em> of state to the <em>right</em> tool — using one tool for everything is a classic mistake.</p>
+
+  <h3>The four kinds of state</h3>
+  <table>
+    <tr><th>Kind</th><th>Examples</th><th>Right tool</th></tr>
+    <tr><td><strong>Local UI state</strong></td><td>input value, modal open, toggle</td><td><code>useState</code> / <code>useReducer</code></td></tr>
+    <tr><td><strong>Shared client state</strong></td><td>theme, auth user, sidebar open</td><td>Context, Zustand, Redux, Jotai</td></tr>
+    <tr><td><strong>Server state</strong></td><td>products, posts, anything from an API</td><td class="y">TanStack Query / RTK Query</td></tr>
+    <tr><td><strong>URL state</strong></td><td>filters, page number, search term</td><td>The router / query params</td></tr>
+  </table>
+
+  <div class="note pro"><span class="ico">🧠</span><div class="body"><strong>The biggest architectural insight in modern frontend state:</strong> server data is NOT the same as client state, and shouldn't live in Redux. It's a cached copy of remote data with its own concerns (staleness, refetching). Tools like TanStack Query manage it far better. Once you move server data out of Redux, your global store often shrinks to almost nothing — sometimes you don't need Redux at all.</div></div>
+
+  <h3>The "lift state only as high as needed" rule</h3>
+  <p>Keep state as <strong>local as possible</strong>. Only lift it to a shared store when multiple distant components genuinely need it. Premature global state is a top cause of tangled apps — everything depends on the store, nothing is isolated.</p>
+  <div class="code">
+    <div class="head"><span class="lang">State placement decision</span></div>
+    <pre><code>Does only ONE component use it?        → useState (local)
+Do a few NEARBY components need it?    → lift to common parent
+Do MANY distant components need it?    → shared store (Zustand/Redux)
+Does it come from the SERVER?          → TanStack Query (not the store!)
+Should it survive refresh / be shareable as a link? → URL state</code></pre>
+  </div>
+
+  <h3>Picking a client-state tool</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc3)">Context API</h5><ul><li>Built into React</li><li>Great for rarely-changing global values (theme, locale)</li><li>Re-renders can be an issue for frequently-changing data</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc)">Zustand / Jotai</h5><ul><li>Tiny, simple, modern</li><li>Minimal boilerplate</li><li>Good default for most apps</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">Redux Toolkit</h5><ul><li>Powerful devtools & middleware</li><li>Great for large, complex shared state</li><li>More structure/boilerplate</li></ul></div>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 09</span><span class="etitle">Classify your state</span></div>
+    <ul>
+      <li><span class="chk"></span><span>List 8 pieces of state in an app and tag each as local/shared/server/URL.</span></li>
+      <li><span class="chk"></span><span>Find one piece of server data sitting in a global store — plan to move it to TanStack Query.</span></li>
+      <li><span class="chk"></span><span>Find one global value that could be local instead.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 10 ===== -->
+<section id="s10">
+  <div class="tag">System level · 10</div>
+  <h2><span class="emoji">🧊</span>The modular monolith</h2>
+  <p class="intro">"Monolith" sounds negative, but a well-structured monolith is the right default for most apps. The key word is <strong>modular</strong> — one deployable app, internally split into independent modules.</p>
+
+  <h3>What "monolith" means here</h3>
+  <p>A <strong>monolith</strong> is a single application, built and deployed as one unit. One codebase, one build, one thing you ship. FSD, layered architecture, and feature folders all describe <em>modular monoliths</em> — they're about internal structure, while the whole thing still deploys together.</p>
+
+  <div class="analogy">
+    <div class="label">Apartment building vs separate houses</div>
+    <p>A modular monolith is one building with well-separated apartments (modules) — shared foundation and utilities, but each unit self-contained. Micro-frontends (next section) are separate houses, each independently built and owned. The building is simpler to manage until it gets very large.</p>
+  </div>
+
+  <h3>Modular monolith vs "big ball of mud"</h3>
+  <table>
+    <tr><th></th><th>Modular monolith</th><th>Unstructured monolith</th></tr>
+    <tr><td>Internal boundaries</td><td class="y">Clear modules/features</td><td class="nn">None — everything tangled</td></tr>
+    <tr><td>Change one feature</td><td class="y">Isolated</td><td class="nn">Risk of breaking others</td></tr>
+    <tr><td>Deployment</td><td>One unit</td><td>One unit</td></tr>
+    <tr><td>Verdict</td><td class="y">Great default</td><td class="nn">The thing to avoid</td></tr>
+  </table>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>Start here.</strong> The overwhelming majority of frontend apps should be modular monoliths (e.g. structured with FSD). You only graduate to micro-frontends when specific scaling pains appear — and most apps never need to. "Modular monolith first" is the boring, correct advice.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 10</span><span class="etitle">Audit modularity</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Could you delete one feature folder without breaking unrelated features?</span></li>
+      <li><span class="chk"></span><span>Do any two features import each other's internals directly?</span></li>
+      <li><span class="chk"></span><span>Does each module expose a clear public API?</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 11 ===== -->
+<section id="s11">
+  <div class="tag">System level · 11</div>
+  <h2><span class="emoji">🧩</span>Micro-frontends</h2>
+  <p class="intro">Micro-frontends split a frontend into <strong>multiple independently-built, independently-deployed apps</strong> that combine into one experience for the user. It's the frontend version of microservices.</p>
+
+  <h3>The core idea</h3>
+  <p>Instead of one team and one codebase, different teams own different parts of the UI (e.g. "search", "checkout", "account") as separate apps. Each can use its own release cycle — even its own framework — and they're stitched together at runtime or build time.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Micro-frontends</span></div>
+    <pre><code>          ┌─────────── Shell / Host app ───────────┐
+          │  composes the pieces into one page      │
+          └──────┬──────────┬──────────┬────────────┘
+                 │          │          │
+          ┌──────▼───┐ ┌────▼─────┐ ┌──▼────────┐
+          │ Search   │ │ Checkout │ │ Account   │   ← separate apps,
+          │ (Team A) │ │ (Team B) │ │ (Team C)  │     separate deploys
+          └──────────┘ └──────────┘ └───────────┘</code></pre>
+  </div>
+
+  <h3>How they're combined</h3>
+  <ul>
+    <li><strong>Module Federation</strong> (Webpack/Vite) — load another app's code at runtime. The most popular approach.</li>
+    <li><strong>Build-time integration</strong> — each MFE is published as a package and assembled at build.</li>
+    <li><strong>iframes / Web Components</strong> — stronger isolation, more limitations.</li>
+    <li><strong>Route-based</strong> — different routes served by different apps.</li>
+  </ul>
+
+  <h3>The honest trade-off</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Real benefits</h5><ul><li>Teams deploy independently</li><li>Huge orgs scale without collisions</li><li>Tech can be upgraded per-app</li><li>Failure isolation</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">Real costs</h5><ul><li>Big operational complexity</li><li>Duplicate dependencies → larger bundles</li><li>Shared state/styling is hard</li><li>Versioning & contracts overhead</li><li>Hard to do well</li></ul></div>
+  </div>
+
+  <div class="note bad"><span class="ico">⚠️</span><div class="body"><strong>Don't reach for this early.</strong> Micro-frontends solve an <em>organizational scaling</em> problem (many teams stepping on each other), not a code problem. If you're a small team, they add cost with no benefit. Use them when independent deployment by separate teams is a genuine, current pain — not "just in case." A modular monolith handles almost everything else.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 11</span><span class="etitle">Evaluate the fit</span></div>
+    <ul>
+      <li><span class="chk"></span><span>List 3 signs an org actually needs micro-frontends.</span></li>
+      <li><span class="chk"></span><span>Explain why duplicate React copies hurt bundle size.</span></li>
+      <li><span class="chk"></span><span>Decide: would a 4-person startup benefit? Why or why not?</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 12 ===== -->
+<section id="s12">
+  <div class="tag">System level · 12</div>
+  <h2><span class="emoji">📦</span>Monorepo vs Polyrepo</h2>
+  <p class="intro">This is about how you organize your <em>repositories</em>, not your code inside one app. It's orthogonal to everything else — you can do FSD in a monorepo or a polyrepo.</p>
+
+  <h3>The two approaches</h3>
+  <ul>
+    <li><strong>Polyrepo</strong> — each app/library lives in its <em>own</em> Git repository. The traditional default.</li>
+    <li><strong>Monorepo</strong> — many apps and shared libraries live in <em>one</em> repository, organized as packages.</li>
+  </ul>
+  <div class="code">
+    <div class="head"><span class="lang">Monorepo layout</span></div>
+    <pre><code><span class="dir">my-monorepo/</span>
+├── <span class="dir">apps/</span>
+│   ├── <span class="dir">web/</span>          <span class="cmt"># the main app</span>
+│   ├── <span class="dir">admin/</span>        <span class="cmt"># admin dashboard</span>
+│   └── <span class="dir">mobile/</span>
+├── <span class="dir">packages/</span>
+│   ├── <span class="dir">ui/</span>           <span class="cmt"># shared design system</span>
+│   ├── <span class="dir">utils/</span>        <span class="cmt"># shared helpers</span>
+│   └── <span class="dir">config/</span>       <span class="cmt"># shared eslint/ts config</span>
+└── <span class="file">package.json</span>      <span class="cmt"># workspace root</span></code></pre>
+  </div>
+
+  <h3>Why monorepos got popular</h3>
+  <p>The big win: <strong>shared code without publishing to npm</strong>. The <code>web</code> and <code>admin</code> apps can both import the local <code>ui</code> package directly. Change a button once, both apps get it. One install, atomic commits across apps, consistent tooling.</p>
+
+  <table>
+    <tr><th>Aspect</th><th>Monorepo</th><th>Polyrepo</th></tr>
+    <tr><td>Sharing code</td><td class="y">Direct import, instant</td><td class="nn">Publish to npm, version, install</td></tr>
+    <tr><td>Atomic cross-app change</td><td class="y">One commit/PR</td><td class="nn">Multiple coordinated PRs</td></tr>
+    <tr><td>Tooling consistency</td><td class="y">Shared config</td><td class="mid">Per repo</td></tr>
+    <tr><td>Repo size / clone</td><td class="nn">Large</td><td class="y">Small</td></tr>
+    <tr><td>Access control per project</td><td class="mid">Harder</td><td class="y">Easy</td></tr>
+    <tr><td>Build complexity</td><td class="mid">Needs tooling (below)</td><td class="y">Simple</td></tr>
+  </table>
+
+  <h3>The tooling that makes monorepos work</h3>
+  <p>Naively, a monorepo would rebuild/test <em>everything</em> on every change. These tools fix that by only rebuilding what actually changed and caching results:</p>
+  <ul>
+    <li><span class="pill p">Turborepo</span> <span class="pill p">Nx</span> — smart task running, caching, "only build affected packages".</li>
+    <li><span class="pill b">pnpm / Yarn / npm workspaces</span> — link local packages together so they import like normal modules.</li>
+    <li><span class="pill g">Changesets</span> — manage versioning/release of packages from a monorepo.</li>
+  </ul>
+
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Monorepo ≠ monolith.</strong> Easy to confuse. A monolith is about <em>deployment</em> (one deployable app). A monorepo is about <em>source control</em> (one repository). You can have a monorepo containing several independently-deployed apps (even micro-frontends), or a single monolith in a polyrepo. They answer different questions.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 12</span><span class="etitle">Repo strategy</span></div>
+    <ul>
+      <li><span class="chk"></span><span>List shared code two of your projects could put in a <code>packages/ui</code>.</span></li>
+      <li><span class="chk"></span><span>Explain the difference between a monorepo and a monolith in one sentence.</span></li>
+      <li><span class="chk"></span><span>Name what problem Turborepo/Nx solve that plain npm workspaces don't.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 13 ===== -->
+<section id="s13">
+  <div class="tag">Wrap-up · 13</div>
+  <h2><span class="emoji">⚖️</span>Compare everything & how to choose</h2>
+  <p class="intro">Most of these aren't rivals — they operate at different levels and stack together. Here's the full map plus a practical way to decide.</p>
+
+  <h3>They live at different levels (and combine)</h3>
+  <div class="code">
+    <div class="head"><span class="lang">The full stack of decisions</span></div>
+    <pre><code><span class="hl">Repo level</span>       Monorepo  ──or──  Polyrepo
+<span class="hl">System level</span>     Modular monolith  ──or──  Micro-frontends
+<span class="hl">App level</span>        FSD / Layered / Clean   (how the app is structured)
+<span class="hl">Pattern level</span>    Flux/Redux, MVVM        (data ↔ logic ↔ UI)
+<span class="hl">Component level</span>  Atomic Design, Container/Hooks
+<span class="hl">State level</span>      local / shared / server / URL
+
+<span class="hl"># A REAL setup might be: Monorepo + Modular monolith + FSD</span>
+<span class="hl">#   + Atomic Design in shared/ui + TanStack Query for server state.</span>
+<span class="hl"># None of those conflict — they answer different questions.</span></code></pre>
+  </div>
+
+  <h3>Architecture by project size</h3>
+  <table>
+    <tr><th>Project</th><th>Sensible architecture</th></tr>
+    <tr><td>Tiny app / prototype</td><td>Feature folders, useState + TanStack Query. Don't over-engineer.</td></tr>
+    <tr><td>Growing product (most apps)</td><td class="y">FSD or feature-based modular monolith, Atomic Design in shared/ui, TanStack Query.</td></tr>
+    <tr><td>Large, logic-heavy app</td><td>FSD + Clean-ish layering for the domain, Redux Toolkit where shared state is complex.</td></tr>
+    <tr><td>Many teams / huge org</td><td>Monorepo + (possibly) micro-frontends, each app internally FSD.</td></tr>
+  </table>
+
+  <h3>The decision guide</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Folder structure?</h5><ul><li>Always group by feature</li><li>Use FSD when you want enforced rules</li><li>Atomic Design inside shared/ui</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc3)">One app or many?</h5><ul><li>Default: modular monolith</li><li>Micro-frontends only for multi-team deploy pain</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">One repo or many?</h5><ul><li>Monorepo if you share code across apps</li><li>Polyrepo if projects are independent</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc4)">State?</h5><ul><li>Match the tool to the kind of state</li><li>Keep server data out of the global store</li><li>Lift state only as high as needed</li></ul></div>
+  </div>
+
+  <h3>The principles that outlast any trend</h3>
+  <div class="note ok"><span class="ico">🎓</span><div class="body">Frameworks and named architectures come and go, but these don't: <strong>(1)</strong> group things that change together; <strong>(2)</strong> make dependencies point toward stable code; <strong>(3)</strong> hide internals behind small public APIs; <strong>(4)</strong> separate UI, logic, state, and data; <strong>(5)</strong> match each kind of state to the right tool; <strong>(6)</strong> start simple and add structure only when real pain appears. Master these and you can evaluate <em>any</em> architecture — including ones not invented yet.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">FINAL</span><span class="etitle">Design an architecture</span></div>
+    <div class="edesc">Pick a real product idea and write its full architecture decision sheet.</div>
+    <ul>
+      <li><span class="chk"></span><span>Repo: monorepo or polyrepo? Justify it.</span></li>
+      <li><span class="chk"></span><span>System: modular monolith or micro-frontends? Why?</span></li>
+      <li><span class="chk"></span><span>App: choose FSD or layered, and sketch the top-level folders.</span></li>
+      <li><span class="chk"></span><span>List 3 entities and 3 features (noun vs verb test).</span></li>
+      <li><span class="chk"></span><span>Map every kind of state to a tool.</span></li>
+      <li><span class="chk"></span><span>Decide where your design system / Atomic Design components live.</span></li>
+      <li><span class="chk"></span><span>Write one sentence per decision explaining the trade-off you accepted.</span></li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🏛️ That's the complete map of frontend architecture — from folders to FSD to micro-frontends. The named patterns are just packaged answers to the same handful of timeless principles.</p>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+  </main>
+</div>
+
+<script>
+const sections = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('.nav-link')];
+const pbar = document.getElementById('pbar');
+const ptxt = document.getElementById('ptxt');
+function updateActive() {
+  let idx = 0;
+  const mid = window.scrollY + window.innerHeight / 3;
+  sections.forEach((s, i) => { if (s.offsetTop <= mid) idx = i; });
+  links.forEach((l, i) => l.classList.toggle('active', i === idx));
+  ptxt.textContent = `Section ${idx + 1} / ${sections.length}`;
+  pbar.style.width = ((idx + 1) / sections.length * 100) + '%';
+}
+window.addEventListener('scroll', updateActive);
+updateActive();
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.code').querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      const t = btn.textContent; btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = t, 1400);
+    });
+  });
+});
+const ptasks = document.getElementById('ptasks');
+const checks = [...document.querySelectorAll('.chk')];
+function refreshTasks() {
+  const done = checks.filter(c => c.classList.contains('done')).length;
+  ptasks.textContent = `${done} / ${checks.length} tasks`;
+}
+checks.forEach(c => {
+  c.addEventListener('click', () => {
+    c.classList.toggle('done');
+    c.textContent = c.classList.contains('done') ? '✓' : '';
+    c.closest('li').classList.toggle('done', c.classList.contains('done'));
+    refreshTasks();
+  });
+});
+refreshTasks();
+</script>
+</body>
+</html>
