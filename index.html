@@ -94,6 +94,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 .ex li:last-child { border-bottom: none; }
 .chk { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all .15s; margin-top: 1px; }
 .chk.done { background: var(--acc); border-color: var(--acc); color: #0d0f17; }
+.chk:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
 .ex li.done span:last-child { text-decoration: line-through; color: var(--txt2); }
 
 .divider { height: 1px; background: var(--border); margin: 40px 0; }
@@ -115,7 +116,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 </style>
 </head>
 <body>
-<div id="shell">
+<div id="shell"><span id="top"></span>
   <aside id="sidebar">
     <div class="brand">
       <div class="kicker">Frontend · ARCH</div>
@@ -589,6 +590,13 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <h3>The single most important rule</h3>
   <div class="note pro"><span class="ico">⬇️</span><div class="body"><strong>A layer can only import from layers strictly BELOW it.</strong> <code>pages</code> can use <code>widgets</code>, <code>features</code>, <code>entities</code>, <code>shared</code>. But <code>entities</code> can <em>never</em> import from <code>features</code> or <code>pages</code>. Imports flow one direction — downward — which guarantees no circular dependencies and a predictable structure. This is principle #2 (dependency direction) from Section 02, enforced strictly.</div></div>
 
+  <h3>Two more rules people miss</h3>
+  <ul>
+    <li><strong>No cross-imports between slices on the same layer.</strong> <code>features/add-to-cart</code> may not import <code>features/toggle-like</code>. If two features need to cooperate, compose them one layer up (in a widget or page). Entities are the one exception: they may reference each other through the explicit <code>@x</code> notation (e.g. <code>entities/order/@x/user</code>) — use it sparingly.</li>
+    <li><strong><code>app</code> and <code>shared</code> have no slices</strong> — only segments (<code>shared/ui</code>, <code>shared/api</code>, <code>shared/lib</code>). They are app-wide, not business domains.</li>
+  </ul>
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Start "pages-first".</strong> Current FSD guidance (v2.1) says: don't split everything into entities and features on day one. Keep code inside the page that uses it, and only move it down to <code>widgets</code> / <code>features</code> / <code>entities</code> when a <em>second</em> place needs it. This avoids the endless "is this an entity or a feature?" debate before you even know.</div></div>
+
   <h3>Slices and segments — the inside of a layer</h3>
   <div class="code">
     <div class="head"><span class="lang">FSD folder structure</span></div>
@@ -666,6 +674,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
       <li><span class="chk"></span><span>Write the public API (index.js) exporting only the button + hook.</span></li>
       <li><span class="chk"></span><span>Verify no import points upward (entity must not import a feature).</span></li>
       <li><span class="chk"></span><span>Put your axios instance in <code>shared/api</code> and import it from a feature's api segment.</span></li>
+      <li><span class="chk"></span><span>Run Steiger (the official FSD linter: <code>npx steiger ./src</code>) and fix what it reports.</span></li>
     </ul>
   </div>
   <a class="up" href="#top">↑ top</a>
@@ -754,6 +763,8 @@ Does it come from the SERVER?          → TanStack Query (not the store!)
 Should it survive refresh / be shareable as a link? → URL state</code></pre>
   </div>
 
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Server Components change the picture.</strong> With React Server Components (Next.js App Router), much server data is fetched directly in server components and never becomes client state at all. Then a new architectural decision appears: <strong>where is the server/client boundary?</strong> Keep <code>'use client'</code> components small and at the leaves of the tree, pass serializable data down to them, and use TanStack Query only for data that must update on the client (polling, infinite lists, optimistic updates).</div></div>
+
   <h3>Picking a client-state tool</h3>
   <div class="grid">
     <div class="card"><h5 style="color:var(--acc3)">Context API</h5><ul><li>Built into React</li><li>Great for rarely-changing global values (theme, locale)</li><li>Re-renders can be an issue for frequently-changing data</li></ul></div>
@@ -797,12 +808,35 @@ Should it survive refresh / be shareable as a link? → URL state</code></pre>
 
   <div class="note ok"><span class="ico">✅</span><div class="body"><strong>Start here.</strong> The overwhelming majority of frontend apps should be modular monoliths (e.g. structured with FSD). You only graduate to micro-frontends when specific scaling pains appear — and most apps never need to. "Modular monolith first" is the boring, correct advice.</div></div>
 
+  <h3>Rules only count when a tool enforces them</h3>
+  <p>Every architecture in this course depends on import rules: "only through the public API", "only import downward". Written in a README, those rules erode within months — one rushed PR at a time. To keep a monolith <em>modular</em>, make the build fail when a rule is broken.</p>
+  <div class="code">
+    <div class="head"><span class="lang">eslint.config.js — ban deep imports into features</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">export default</span> [{
+  rules: {
+    <span class="str">'no-restricted-imports'</span>: [<span class="str">'error'</span>, {
+      patterns: [{
+        group: [<span class="str">'@/features/*/*'</span>],
+        message: <span class="str">'Import features through their public API (index), not internal files.'</span>,
+      }],
+    }],
+  },
+}]</code></pre>
+  </div>
+  <ul>
+    <li><span class="pill g">Steiger</span> — the official FSD linter: layer order, cross-imports, public APIs.</li>
+    <li><span class="pill b">eslint-plugin-boundaries</span> — define your own element types and allowed imports between them.</li>
+    <li><span class="pill p">dependency-cruiser</span> — validates and visualizes the whole dependency graph; catches circular imports.</li>
+  </ul>
+  <div class="note pro"><span class="ico">🧠</span><div class="body">These checks are called <strong>architecture fitness functions</strong>: automated tests for your architecture, not your behavior. Run them in CI next to your unit tests, so the structure you designed is the structure you still have a year later.</div></div>
+
   <div class="ex">
     <div class="eh"><span class="enum">EX 10</span><span class="etitle">Audit modularity</span></div>
     <ul>
       <li><span class="chk"></span><span>Could you delete one feature folder without breaking unrelated features?</span></li>
       <li><span class="chk"></span><span>Do any two features import each other's internals directly?</span></li>
       <li><span class="chk"></span><span>Does each module expose a clear public API?</span></li>
+      <li><span class="chk"></span><span>Add one lint rule that fails the build on a deep import, and run it in CI.</span></li>
     </ul>
   </div>
   <a class="up" href="#top">↑ top</a>
@@ -830,7 +864,7 @@ Should it survive refresh / be shareable as a link? → URL state</code></pre>
 
   <h3>How they're combined</h3>
   <ul>
-    <li><strong>Module Federation</strong> (Webpack/Vite) — load another app's code at runtime. The most popular approach.</li>
+    <li><strong>Module Federation</strong> (Module Federation 2.0 on Webpack, Rspack or Vite) — load another app's code at runtime. The most popular approach.</li>
     <li><strong>Build-time integration</strong> — each MFE is published as a package and assembled at build.</li>
     <li><strong>iframes / Web Components</strong> — stronger isolation, more limitations.</li>
     <li><strong>Route-based</strong> — different routes served by different apps.</li>
@@ -1003,16 +1037,30 @@ document.querySelectorAll('.copy').forEach(btn => {
 });
 const ptasks = document.getElementById('ptasks');
 const checks = [...document.querySelectorAll('.chk')];
-function refreshTasks() {
-  const done = checks.filter(c => c.classList.contains('done')).length;
-  ptasks.textContent = `${done} / ${checks.length} tasks`;
+// shortcut: progress is saved by task position, so add new tasks at the END of the page to keep old ticks aligned
+const TASKS_KEY = 'fe-arch-course-tasks-v1';
+let savedTasks = [];
+try { savedTasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || []; } catch (e) {}
+function setDone(c, done) {
+  c.classList.toggle('done', done);
+  c.textContent = done ? '✓' : '';
+  c.setAttribute('aria-checked', done);
+  c.closest('li').classList.toggle('done', done);
 }
-checks.forEach(c => {
-  c.addEventListener('click', () => {
-    c.classList.toggle('done');
-    c.textContent = c.classList.contains('done') ? '✓' : '';
-    c.closest('li').classList.toggle('done', c.classList.contains('done'));
-    refreshTasks();
+function refreshTasks() {
+  const done = checks.filter(c => c.classList.contains('done'));
+  ptasks.textContent = `${done.length} / ${checks.length} tasks`;
+  localStorage.setItem(TASKS_KEY, JSON.stringify(done.map(c => checks.indexOf(c))));
+}
+checks.forEach((c, i) => {
+  c.setAttribute('role', 'checkbox');
+  c.setAttribute('tabindex', '0');
+  c.setAttribute('aria-label', c.nextElementSibling.textContent);
+  setDone(c, savedTasks.includes(i));
+  const toggle = () => { setDone(c, !c.classList.contains('done')); refreshTasks(); };
+  c.addEventListener('click', toggle);
+  c.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
   });
 });
 refreshTasks();
