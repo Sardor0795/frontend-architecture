@@ -152,13 +152,14 @@ tr:hover td { background: rgba(255,255,255,.02); }
       <div class="nav-group">
         <div class="nav-label">Wrap-up</div>
         <a class="nav-link" href="#s13"><span class="n">13</span>Compare & choose</a>
+        <a class="nav-link" href="#s14"><span class="n">14</span>Applying it at work</a>
       </div>
     </nav>
   </aside>
 
   <main id="main">
     <div class="topbar">
-      <span class="prog-txt" id="ptxt">Section 1 / 14</span>
+      <span class="prog-txt" id="ptxt">Section 1 / 15</span>
       <div class="prog-wrap"><div class="prog-bar" id="pbar"></div></div>
       <span class="prog-txt" id="ptasks">0 tasks</span>
     </div>
@@ -518,7 +519,9 @@ tr:hover td { background: rgba(255,255,255,.02); }
 ├────────────────────────────────────────┤
 │ <span class="hl">Infrastructure</span> api clients, storage, db   │  ← swappable detail
 └────────────────────────────────────────┘
-  Dependencies point INWARD/DOWN toward Domain.
+  Dependencies point INWARD toward Domain.
+  Infrastructure is drawn last but it is an outer EDGE, not the
+  foundation: it depends on Domain (implements its interfaces).
   Domain knows NOTHING about React, axios, or the DB.</code></pre>
   </div>
 
@@ -604,7 +607,8 @@ tr:hover td { background: rgba(255,255,255,.02); }
 ├── <span class="dir">app/</span>                 <span class="cmt"># providers, router, global setup</span>
 ├── <span class="dir">pages/</span>
 │   └── <span class="dir">product/</span>          <span class="cmt"># a slice (a page)</span>
-│       └── <span class="file">index.jsx</span>
+│       ├── <span class="dir">ui/</span>  <span class="file">ProductPage.jsx</span>
+│       └── <span class="file">index.js</span>        <span class="cmt"># pages have a public API too</span>
 ├── <span class="dir">widgets/</span>
 │   └── <span class="dir">header/</span>
 ├── <span class="dir">features/</span>
@@ -638,7 +642,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
   </table>
 
   <h3>Layer vs Slice — clearing the #1 confusion</h3>
-  <div class="note info"><span class="ico">💡</span><div class="body"><strong>entities vs features</strong> trips everyone up. The clean test: an <strong>entity is a noun</strong> (Product, User, Order) — a thing that exists. A <strong>feature is a verb / action</strong> that delivers user value (AddToCart, ToggleLike, Login). "Product" is an entity; "add product to cart" is a feature that <em>uses</em> the Product entity. A <strong>widget</strong> then assembles entities + features into a chunk of page (a ProductCard widget with an AddToCart button), and a <strong>page</strong> assembles widgets.</div></div>
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>entities vs features</strong> trips everyone up. The clean test: an <strong>entity is a noun</strong> (Product, User, Order) — a thing that exists. A <strong>feature is a verb / action</strong> that delivers user value (AddToCart, ToggleLike, Login). "Product" is an entity; "add product to cart" is a feature that <em>uses</em> the Product entity. A <strong>widget</strong> then assembles entities + features into a chunk of page (a ProductList widget: ProductCard entities, each with an AddToCart feature button), and a <strong>page</strong> assembles widgets.</div></div>
 
   <h3>How a real flow composes upward</h3>
   <div class="code">
@@ -668,7 +672,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     <div class="eh"><span class="enum">EX 07</span><span class="etitle">Build an FSD skeleton</span></div>
     <div class="edesc">Sketch (or scaffold) an e-commerce app in FSD.</div>
     <ul>
-      <li><span class="chk"></span><span>List the layers and create the 6 top folders.</span></li>
+      <li><span class="chk"></span><span>List the layers and create the 6 top folders (skip the legacy <code>processes</code>).</span></li>
       <li><span class="chk"></span><span>Decide: is "Order" an entity or a feature? What about "place order"?</span></li>
       <li><span class="chk"></span><span>Create an <code>add-to-cart</code> feature with ui/ + model/ + index.js segments.</span></li>
       <li><span class="chk"></span><span>Write the public API (index.js) exporting only the button + hook.</span></li>
@@ -1005,6 +1009,114 @@ Should it survive refresh / be shareable as a link? → URL state</code></pre>
 
   <div class="divider"></div>
   <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🏛️ That's the complete map of frontend architecture — from folders to FSD to micro-frontends. The named patterns are just packaged answers to the same handful of timeless principles.</p>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 14 — kept LAST so saved task ticks above stay aligned ===== -->
+<section id="s14">
+  <div class="tag">Wrap-up · 14</div>
+  <h2><span class="emoji">🛠️</span>Applying it at work</h2>
+  <p class="intro">Knowing the patterns is half the job. The other half is the practical glue you meet on day one of a real project: import aliases, where API calls go, moving an old codebase over without a rewrite, testing each layer, and writing decisions down.</p>
+
+  <h3>Set up the <code>@/</code> alias</h3>
+  <p>Every import in this course looks like <code>@/features/cart</code>. That alias isn't magic — you configure it once. Without it you get <code>../../../../shared/ui</code> and boundary lint rules can't match paths cleanly.</p>
+  <div class="code">
+    <div class="head"><span class="lang">tsconfig.json (or jsconfig.json)</span><button class="copy">copy</button></div>
+    <pre><code>{
+  <span class="str">"compilerOptions"</span>: {
+    <span class="str">"baseUrl"</span>: <span class="str">"."</span>,
+    <span class="str">"paths"</span>: { <span class="str">"@/*"</span>: [<span class="str">"./src/*"</span>] }
+  }
+}</code></pre>
+  </div>
+  <div class="code">
+    <div class="head"><span class="lang">vite.config.js — Vite needs it too (Next.js reads tsconfig on its own)</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { fileURLToPath, URL } <span class="kw">from</span> <span class="str">'node:url'</span>
+
+<span class="kw">export default</span> {
+  resolve: {
+    alias: { <span class="str">'@'</span>: <span class="fn">fileURLToPath</span>(<span class="kw">new</span> <span class="fn">URL</span>(<span class="str">'./src'</span>, <span class="kw">import</span>.meta.url)) },
+  },
+}</code></pre>
+  </div>
+
+  <h3>Where API calls live (the full path of one request)</h3>
+  <p>The most common question in a new FSD project: "where do I put this fetch?" One request passes through three layers, each with one job:</p>
+  <div class="code">
+    <div class="head"><span class="lang">From HTTP client to component</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// shared/api/client.js — ONE configured client: base URL, auth header, errors</span>
+<span class="kw">export const</span> api <span class="op">=</span> axios.<span class="fn">create</span>({ baseURL: <span class="kw">import</span>.meta.env.VITE_API_URL })
+
+<span class="cmt">// entities/product/api/productApi.js — plain functions, no React</span>
+<span class="kw">import</span> { api } <span class="kw">from</span> <span class="str">'@/shared/api'</span>
+<span class="kw">export const</span> <span class="fn">getProducts</span> <span class="op">=</span> () <span class="op">=></span> api.<span class="fn">get</span>(<span class="str">'/products'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.data)
+
+<span class="cmt">// entities/product/model/useProducts.js — server state via TanStack Query</span>
+<span class="kw">export const</span> <span class="fn">useProducts</span> <span class="op">=</span> () <span class="op">=></span>
+  <span class="fn">useQuery</span>({ queryKey: [<span class="str">'products'</span>], queryFn: getProducts })
+
+<span class="cmt">// entities/product/index.js — public API</span>
+<span class="kw">export</span> { useProducts } <span class="kw">from</span> <span class="str">'./model/useProducts'</span>
+<span class="kw">export</span> { ProductCard } <span class="kw">from</span> <span class="str">'./ui/ProductCard'</span>
+
+<span class="cmt">// widgets/product-list/ui/ProductList.jsx — just uses it</span>
+<span class="kw">import</span> { useProducts, ProductCard } <span class="kw">from</span> <span class="str">'@/entities/product'</span></code></pre>
+  </div>
+  <div class="note info"><span class="ico">💡</span><div class="body">Reading data → <code>entities/*/api</code>. A request that <em>performs a user action</em> (add to cart, like, log in) → that feature's <code>api</code> segment, wrapped in <code>useMutation</code>. The low-level client is always <code>shared/api</code>, and components never call axios directly.</div></div>
+
+  <h3>Migrating an existing project (no big-bang rewrite)</h3>
+  <p>At work you'll rarely start from zero. You inherit a by-type <code>src/components</code> folder with 200 files. Never stop the team for a "restructure sprint" — move gradually:</p>
+  <ol>
+    <li><strong>Add the alias and empty layer folders.</strong> Nothing moves yet.</li>
+    <li><strong>Extract <code>shared/</code> first</strong> — the API client, UI kit, helpers. It has no business dependencies, so it's the safest move.</li>
+    <li><strong>All new code goes in the new structure.</strong> The old folder stops growing from today.</li>
+    <li><strong>Move code when you touch it</strong> ("boy-scout rule"). Fixing a bug in the cart? Move cart into its slice in the same PR.</li>
+    <li><strong>Turn on boundary lint as <code>warn</code>, then <code>error</code></strong> once the warning count reaches zero. Rules first as errors would block every PR.</li>
+  </ol>
+  <div class="note warn"><span class="ico">⚠️</span><div class="body">Keep moves and logic changes in <strong>separate commits</strong>. A PR that both renames 40 files and changes behaviour is impossible to review, and git loses the file history. Move-only commits review in seconds.</div></div>
+
+  <h3>Test each layer the way it deserves</h3>
+  <table>
+    <tr><th>Layer</th><th>What to test</th><th>Tool</th></tr>
+    <tr><td><code>shared/lib</code>, <code>entities/*/model</code></td><td>Pure logic (totals, formatting, validation) — fast, many tests</td><td>Vitest / Jest</td></tr>
+    <tr><td><code>features</code>, <code>widgets</code></td><td>User behaviour: click, type, see the result. Mock the network, not your own hooks</td><td>Testing Library + MSW</td></tr>
+    <tr><td><code>shared/ui</code></td><td>Every visual state</td><td>Storybook</td></tr>
+    <tr><td><code>pages</code> / whole app</td><td>A few critical journeys (login, checkout)</td><td>Playwright / Cypress</td></tr>
+    <tr><td>The architecture itself</td><td>Import rules still hold</td><td>Steiger / ESLint in CI</td></tr>
+  </table>
+  <p>Good architecture makes this easy: pure logic in <code>model</code> is testable without rendering, and the public API gives you one thing to mock per slice.</p>
+
+  <h3>Write decisions down (ADRs)</h3>
+  <p>An <strong>Architecture Decision Record</strong> is a short markdown file saying what you decided and why. Six months later, when someone asks "why didn't we use Redux?", the answer is in <code>docs/adr/</code> instead of in one person's head.</p>
+  <div class="code">
+    <div class="head"><span class="lang">docs/adr/0003-server-state-tanstack-query.md</span><button class="copy">copy</button></div>
+    <pre><code># 3. Use TanStack Query for server state
+
+Status: Accepted · 2026-12-04
+
+## Context
+Server data sits in Redux; we hand-write loading/error/refetch logic.
+
+## Decision
+Server state → TanStack Query. Redux keeps only client state (auth, UI).
+
+## Consequences
++ Less boilerplate, caching and refetch for free
+- Team must learn query keys and invalidation
+- Existing slices migrate gradually</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 14</span><span class="etitle">Make it real</span></div>
+    <div class="edesc">Do these in an actual repo — a pet project or your work codebase.</div>
+    <ul>
+      <li><span class="chk"></span><span>Configure the <code>@/</code> alias and replace one <code>../../..</code> import.</span></li>
+      <li><span class="chk"></span><span>Trace one API request end to end: client → entity api → query hook → component.</span></li>
+      <li><span class="chk"></span><span>Move one feature of a by-type project into its slice in a move-only commit.</span></li>
+      <li><span class="chk"></span><span>Write one unit test for pure logic in a <code>model</code> segment.</span></li>
+      <li><span class="chk"></span><span>Write ADR 0001 for the main decision from your FINAL exercise.</span></li>
+    </ul>
+  </div>
   <a class="up" href="#top">↑ top</a>
 </section>
 
