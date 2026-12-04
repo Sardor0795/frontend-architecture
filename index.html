@@ -1006,17 +1006,14 @@ Should it survive refresh / be shareable as a link? → URL state</code></pre>
       <li><span class="chk"></span><span>Write one sentence per decision explaining the trade-off you accepted.</span></li>
     </ul>
   </div>
-
-  <div class="divider"></div>
-  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🏛️ That's the complete map of frontend architecture — from folders to FSD to micro-frontends. The named patterns are just packaged answers to the same handful of timeless principles.</p>
   <a class="up" href="#top">↑ top</a>
 </section>
 
-<!-- ===== 14 — kept LAST so saved task ticks above stay aligned ===== -->
+<!-- ===== 14 ===== -->
 <section id="s14">
   <div class="tag">Wrap-up · 14</div>
   <h2><span class="emoji">🛠️</span>Applying it at work</h2>
-  <p class="intro">Knowing the patterns is half the job. The other half is the practical glue you meet on day one of a real project: import aliases, where API calls go, moving an old codebase over without a rewrite, testing each layer, and writing decisions down.</p>
+  <p class="intro">Knowing the patterns is half the job. The other half is the practical glue you meet on day one of a real project: import aliases, where API calls go, fitting FSD into Next.js, moving an old codebase over without a rewrite, testing each layer, and writing decisions down.</p>
 
   <h3>Set up the <code>@/</code> alias</h3>
   <p>Every import in this course looks like <code>@/features/cart</code>. That alias isn't magic — you configure it once. Without it you get <code>../../../../shared/ui</code> and boundary lint rules can't match paths cleanly.</p>
@@ -1063,6 +1060,22 @@ Should it survive refresh / be shareable as a link? → URL state</code></pre>
 <span class="kw">import</span> { useProducts, ProductCard } <span class="kw">from</span> <span class="str">'@/entities/product'</span></code></pre>
   </div>
   <div class="note info"><span class="ico">💡</span><div class="body">Reading data → <code>entities/*/api</code>. A request that <em>performs a user action</em> (add to cart, like, log in) → that feature's <code>api</code> segment, wrapped in <code>useMutation</code>. The low-level client is always <code>shared/api</code>, and components never call axios directly.</div></div>
+
+  <h3>FSD inside Next.js</h3>
+  <p>Next.js reserves the folder names <code>app/</code> and <code>pages/</code> for routing — the same names as two FSD layers. The official FSD guide splits it: Next.js routing in the project root, FSD in <code>src/</code>.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Next.js App Router + FSD</span></div>
+    <pre><code><span class="dir">my-app/</span>
+├── <span class="dir">app/</span>                      <span class="cmt"># Next.js routing ONLY — thin files</span>
+│   └── <span class="dir">catalog/</span><span class="file">page.tsx</span>     <span class="cmt"># export { CatalogPage as default } from '@/pages/catalog'</span>
+├── <span class="dir">pages/</span>                    <span class="cmt"># empty (keep a README): stops Next.js reading src/pages as routes</span>
+└── <span class="dir">src/</span>
+    ├── <span class="dir">app/</span>                  <span class="cmt"># FSD app layer: providers, global styles</span>
+    ├── <span class="dir">pages/</span>                <span class="cmt"># FSD pages layer: the real page UI</span>
+    ├── <span class="dir">widgets/</span>  <span class="dir">features/</span>  <span class="dir">entities/</span>
+    └── <span class="dir">shared/</span></code></pre>
+  </div>
+  <div class="note info"><span class="ico">💡</span><div class="body">When root <code>app/</code> or <code>pages/</code> exists, Next.js ignores <code>src/app</code> and <code>src/pages</code> for routing, so the two never clash. Route files stay one line; route-only concerns (<code>metadata</code>, <code>loading.tsx</code>, <code>layout.tsx</code>) stay in root <code>app/</code>.</div></div>
 
   <h3>Migrating an existing project (no big-bang rewrite)</h3>
   <p>At work you'll rarely start from zero. You inherit a by-type <code>src/components</code> folder with 200 files. Never stop the team for a "restructure sprint" — move gradually:</p>
@@ -1115,8 +1128,12 @@ Server state → TanStack Query. Redux keeps only client state (auth, UI).
       <li><span class="chk"></span><span>Move one feature of a by-type project into its slice in a move-only commit.</span></li>
       <li><span class="chk"></span><span>Write one unit test for pure logic in a <code>model</code> segment.</span></li>
       <li><span class="chk"></span><span>Write ADR 0001 for the main decision from your FINAL exercise.</span></li>
+      <li><span class="chk"></span><span>In a Next.js project, move one route's UI into <code>src/pages</code> and make its <code>page.tsx</code> a one-line re-export.</span></li>
     </ul>
   </div>
+
+  <div class="divider"></div>
+  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🏛️ That's the complete map of frontend architecture — from folders to FSD to micro-frontends. The named patterns are just packaged answers to the same handful of timeless principles.</p>
   <a class="up" href="#top">↑ top</a>
 </section>
 
@@ -1149,10 +1166,15 @@ document.querySelectorAll('.copy').forEach(btn => {
 });
 const ptasks = document.getElementById('ptasks');
 const checks = [...document.querySelectorAll('.chk')];
-// shortcut: progress is saved by task position, so add new tasks at the END of the page to keep old ticks aligned
-const TASKS_KEY = 'fe-arch-course-tasks-v1';
-let savedTasks = [];
-try { savedTasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || []; } catch (e) {}
+// Ticks are keyed by task text, so tasks and sections can be reordered freely (editing a task's wording resets its tick).
+const TASKS_KEY = 'fe-arch-course-tasks-v2';
+const taskId = c => c.nextElementSibling.textContent.trim();
+const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+let savedTasks = readJSON(TASKS_KEY);
+if (!Array.isArray(savedTasks)) {
+  // one-time migration from v1, which saved positions; valid because no task was inserted before old ones
+  savedTasks = (readJSON('fe-arch-course-tasks-v1') || []).map(i => checks[i] && taskId(checks[i])).filter(Boolean);
+}
 function setDone(c, done) {
   c.classList.toggle('done', done);
   c.textContent = done ? '✓' : '';
@@ -1162,13 +1184,13 @@ function setDone(c, done) {
 function refreshTasks() {
   const done = checks.filter(c => c.classList.contains('done'));
   ptasks.textContent = `${done.length} / ${checks.length} tasks`;
-  localStorage.setItem(TASKS_KEY, JSON.stringify(done.map(c => checks.indexOf(c))));
+  localStorage.setItem(TASKS_KEY, JSON.stringify(done.map(taskId)));
 }
 checks.forEach((c, i) => {
   c.setAttribute('role', 'checkbox');
   c.setAttribute('tabindex', '0');
   c.setAttribute('aria-label', c.nextElementSibling.textContent);
-  setDone(c, savedTasks.includes(i));
+  setDone(c, savedTasks.includes(taskId(c)));
   const toggle = () => { setDone(c, !c.classList.contains('done')); refreshTasks(); };
   c.addEventListener('click', toggle);
   c.addEventListener('keydown', e => {
