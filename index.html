@@ -121,7 +121,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     <div class="brand">
       <div class="kicker">Frontend · ARCH</div>
       <h1>The Complete Frontend Architecture Course</h1>
-      <div class="sub">From folder structures to micro-frontends — every architecture, fully explained.</div>
+      <div class="sub">From folder structures to rendering and system design — every architecture, fully explained.</div>
     </div>
     <nav>
       <div class="nav-group">
@@ -154,12 +154,25 @@ tr:hover td { background: rgba(255,255,255,.02); }
         <a class="nav-link" href="#s13"><span class="n">13</span>Compare & choose</a>
         <a class="nav-link" href="#s14"><span class="n">14</span>Applying it at work</a>
       </div>
+      <div class="nav-group">
+        <div class="nav-label">Rendering & frameworks</div>
+        <a class="nav-link" href="#s15"><span class="n">15</span>React architecture</a>
+        <a class="nav-link" href="#s16"><span class="n">16</span>Next.js architecture</a>
+        <a class="nav-link" href="#s17"><span class="n">17</span>SSR · CSR · SSG · ISR</a>
+        <a class="nav-link" href="#s18"><span class="n">18</span>Hydration</a>
+        <a class="nav-link" href="#s19"><span class="n">19</span>Astro & islands</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Scale</div>
+        <a class="nav-link" href="#s20"><span class="n">20</span>Micro-frontends in practice</a>
+        <a class="nav-link" href="#s21"><span class="n">21</span>Frontend system design</a>
+      </div>
     </nav>
   </aside>
 
   <main id="main">
     <div class="topbar">
-      <span class="prog-txt" id="ptxt">Section 1 / 15</span>
+      <span class="prog-txt" id="ptxt">Section 1 / 22</span>
       <div class="prog-wrap"><div class="prog-bar" id="pbar"></div></div>
       <span class="prog-txt" id="ptasks">0 tasks</span>
     </div>
@@ -880,7 +893,7 @@ Should it survive refresh / be shareable as a link? → URL state</code></pre>
     <div class="card"><h5 style="color:var(--acc5)">Real costs</h5><ul><li>Big operational complexity</li><li>Duplicate dependencies → larger bundles</li><li>Shared state/styling is hard</li><li>Versioning & contracts overhead</li><li>Hard to do well</li></ul></div>
   </div>
 
-  <div class="note bad"><span class="ico">⚠️</span><div class="body"><strong>Don't reach for this early.</strong> Micro-frontends solve an <em>organizational scaling</em> problem (many teams stepping on each other), not a code problem. If you're a small team, they add cost with no benefit. Use them when independent deployment by separate teams is a genuine, current pain — not "just in case." A modular monolith handles almost everything else.</div></div>
+  <div class="note bad"><span class="ico">⚠️</span><div class="body"><strong>Don't reach for this early.</strong> Micro-frontends solve an <em>organizational scaling</em> problem (many teams stepping on each other), not a code problem. If you're a small team, they add cost with no benefit. Use them when independent deployment by separate teams is a genuine, current pain — not "just in case." A modular monolith handles almost everything else. How to build them is in <a href="#s20" style="color:var(--acc)">section 20</a>.</div></div>
 
   <div class="ex">
     <div class="eh"><span class="enum">EX 11</span><span class="etitle">Evaluate the fit</span></div>
@@ -1132,8 +1145,527 @@ Server state → TanStack Query. Redux keeps only client state (auth, UI).
     </ul>
   </div>
 
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 15 ===== -->
+<section id="s15">
+  <div class="tag">Rendering & frameworks · 15</div>
+  <h2><span class="emoji">⚛️</span>React architecture</h2>
+  <p class="intro">Everything so far was about how <em>you</em> organize code. This part of the course is about how the <strong>framework itself</strong> is built, because that decides what's cheap and what's expensive in your app. React comes first: Next.js, hydration and RSC all build on it.</p>
+
+  <h3>The core model: UI = f(state)</h3>
+  <p>You never change the DOM yourself. You describe what the UI should look like for the current state, and React works out the DOM changes. When state changes, React calls your component again and compares the new output with the old one.</p>
+  <div class="code">
+    <div class="head"><span class="lang">One update, start to finish</span></div>
+    <pre><code>setState(x)
+   │
+   ▼
+<span class="hl">RENDER phase</span>   call components → new element tree       <span class="cmt">(pure, can be paused / thrown away)</span>
+   │            diff it with the old tree ("reconciliation")
+   ▼
+<span class="hl">COMMIT phase</span>   apply the minimal DOM changes               <span class="cmt">(synchronous, never interrupted)</span>
+   │
+   ▼
+effects        useLayoutEffect → paint → useEffect</code></pre>
+  </div>
+  <div class="note info"><span class="ico">💡</span><div class="body">This is why components must be <strong>pure</strong> during render: React may call them twice (Strict Mode does this on purpose), pause them, or throw the result away. Side effects belong in event handlers or effects, never in the render body.</div></div>
+
+  <h3>Reconciliation and keys</h3>
+  <p>Comparing two trees perfectly is too slow, so React uses two shortcuts:</p>
+  <ul>
+    <li><strong>A different element type means a new subtree.</strong> Switching <code>&lt;div&gt;</code> to <code>&lt;section&gt;</code>, or <code>&lt;A/&gt;</code> to <code>&lt;B/&gt;</code>, unmounts everything below it, and its state is lost.</li>
+    <li><strong>Keys identify list items.</strong> Without stable keys React matches items by position, so a reorder gives one row another row's state. Use an id from the data, never the array index for lists that can change order.</li>
+  </ul>
+
+  <h3>Fiber: why rendering can be interrupted</h3>
+  <p>Since React 16 each element has a <strong>fiber</strong>, a small unit of work. React can render some fibers, give the browser time to handle a click, then continue. Each update gets a <strong>priority</strong> (a "lane"): typing is urgent, a filtered list of 10,000 rows can wait.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Concurrent features use those priorities</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">const</span> [query, setQuery] <span class="op">=</span> <span class="fn">useState</span>(<span class="str">''</span>)
+<span class="kw">const</span> [isPending, startTransition] <span class="op">=</span> <span class="fn">useTransition</span>()
+
+<span class="kw">function</span> <span class="fn">onChange</span>(e) {
+  <span class="fn">setQuery</span>(e.target.value)                 <span class="cmt">// urgent: the input must not lag</span>
+  <span class="fn">startTransition</span>(() <span class="op">=></span> <span class="fn">setFilter</span>(e.target.value)) <span class="cmt">// can be interrupted by the next key</span>
+}</code></pre>
+  </div>
+
+  <h3>Where React 19 moved the architecture</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">React Compiler</h5><ul><li>Memoizes components and values at build time</li><li>Most manual <code>useMemo</code> / <code>useCallback</code> / <code>memo</code> becomes unnecessary</li><li>Only works on code that follows the Rules of React</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc3)">Actions</h5><ul><li>Async functions in transitions</li><li><code>useActionState</code>, <code>useOptimistic</code>, <code>&lt;form action={fn}&gt;</code></li><li>Pending and error state without hand-written flags</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">Server Components</h5><ul><li>Components that run only on the server</li><li>Their code never reaches the browser bundle</li><li>Needs a framework (Next.js) — see the next section</li></ul></div>
+  </div>
+
+  <h3>What this means for your architecture</h3>
+  <ul>
+    <li><strong>Keep state close to where it's used.</strong> A state change re-renders that component and its whole subtree, so state high in the tree costs more (this is section 09's rule, seen from inside React).</li>
+    <li><strong>Context is not a state manager.</strong> Every consumer re-renders when the value changes. Split contexts by how often they change, or use a store with selectors.</li>
+    <li><strong>Derive, don't sync.</strong> If a value can be computed from props or state, compute it during render. A <code>useEffect</code> that copies one state into another is a bug waiting to happen.</li>
+  </ul>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 15</span><span class="etitle">Look inside React</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Explain the render phase vs the commit phase in two sentences each.</span></li>
+      <li><span class="chk"></span><span>Reproduce the index-as-key bug: a reorderable list of inputs that swaps typed text.</span></li>
+      <li><span class="chk"></span><span>Use React DevTools Profiler to find one component that re-renders without need.</span></li>
+      <li><span class="chk"></span><span>Wrap a slow list filter in <code>useTransition</code> and compare typing lag before and after.</span></li>
+      <li><span class="chk"></span><span>Find one <code>useEffect</code> in a real project that only syncs state and replace it with a derived value.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 16 ===== -->
+<section id="s16">
+  <div class="tag">Rendering & frameworks · 16</div>
+  <h2><span class="emoji">▲</span>Next.js architecture</h2>
+  <p class="intro">Next.js is React plus a <strong>server, a router, a bundler and a cache</strong>. With the App Router every component is a Server Component unless you opt out, and the most important architectural decision is where that line goes.</p>
+
+  <h3>The App Router is the file system</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Special files in a route folder</span></div>
+    <pre><code><span class="dir">app/</span>
+├── <span class="file">layout.tsx</span>            <span class="cmt"># wraps every page, stays mounted across navigation</span>
+├── <span class="file">page.tsx</span>              <span class="cmt"># "/"</span>
+└── <span class="dir">products/</span>
+    ├── <span class="file">layout.tsx</span>        <span class="cmt"># nested layout for /products/*</span>
+    ├── <span class="file">page.tsx</span>          <span class="cmt"># "/products"</span>
+    ├── <span class="file">loading.tsx</span>       <span class="cmt"># shown instantly while page.tsx streams (a Suspense boundary)</span>
+    ├── <span class="file">error.tsx</span>         <span class="cmt"># error boundary for this segment ('use client')</span>
+    └── <span class="dir">[id]/</span>
+        ├── <span class="file">page.tsx</span>      <span class="cmt"># "/products/42"</span>
+        └── <span class="file">not-found.tsx</span>
+<span class="dir">app/api/orders/</span><span class="file">route.ts</span> <span class="cmt"># HTTP endpoint: export GET / POST functions</span></code></pre>
+  </div>
+  <p>Combine this with section 14: these files stay thin and re-export from FSD <code>src/pages</code>. Routing is Next.js's job; architecture is yours.</p>
+
+  <h3>Server Components vs Client Components</h3>
+  <table>
+    <tr><th></th><th>Server Component (default)</th><th>Client Component (<code>'use client'</code>)</th></tr>
+    <tr><td>Runs</td><td>On the server, at build or request time</td><td>Pre-rendered on the server, then hydrated in the browser</td></tr>
+    <tr><td>Can use</td><td><code>async/await</code>, DB, secrets, file system</td><td>State, effects, event handlers, browser APIs</td></tr>
+    <tr><td>Ships JS</td><td class="y">No</td><td class="nn">Yes — its code and everything it imports</td></tr>
+    <tr><td>Good for</td><td>Data fetching, layout, static content</td><td>Interactivity: forms, menus, carousels</td></tr>
+  </table>
+  <div class="code">
+    <div class="head"><span class="lang">Push 'use client' down to the leaves</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// app/products/[id]/page.tsx — Server Component: fetches, ships no JS</span>
+<span class="kw">export default async function</span> <span class="fn">Page</span>({ params }) {
+  <span class="kw">const</span> { id } <span class="op">=</span> <span class="kw">await</span> params
+  <span class="kw">const</span> product <span class="op">=</span> <span class="kw">await</span> <span class="fn">getProduct</span>(id)            <span class="cmt">// direct call, no useEffect, no loading flag</span>
+  <span class="kw">return</span> (
+    <span class="tg">&lt;article&gt;</span>
+      <span class="tg">&lt;h1&gt;</span>{product.title}<span class="tg">&lt;/h1&gt;</span>
+      <span class="tg">&lt;Description</span> <span class="pr">html</span><span class="op">=</span>{product.body} <span class="tg">/&gt;</span>      <span class="cmt">{/* server: 0 KB */}</span>
+      <span class="tg">&lt;AddToCartButton</span> <span class="pr">id</span><span class="op">=</span>{product.id} <span class="tg">/&gt;</span>  <span class="cmt">{/* client: only this ships JS */}</span>
+    <span class="tg">&lt;/article&gt;</span>
+  )
+}
+
+<span class="cmt">// features/add-to-cart/ui/AddToCartButton.tsx</span>
+<span class="str">'use client'</span>
+<span class="kw">export function</span> <span class="fn">AddToCartButton</span>({ id }) { <span class="cmt">/* useState, onClick… */</span> }</code></pre>
+  </div>
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><code>'use client'</code> marks a <strong>boundary</strong>, not one file: everything that file imports becomes client code too. Put it on a top-level layout and the whole app ships as JS again. A Client Component can still <em>render</em> Server Components passed to it as <code>children</code>.</div></div>
+
+  <h3>Mutations: Server Actions</h3>
+  <p>A function marked <code>'use server'</code> runs on the server but can be called from a form or a click. Next.js turns it into a POST request for you. Treat it like a public API endpoint: <strong>validate the input and check auth inside it</strong>, because anyone can call it.</p>
+  <div class="code">
+    <div class="head"><span class="lang">features/add-to-cart/api/actions.ts</span><button class="copy">copy</button></div>
+    <pre><code><span class="str">'use server'</span>
+<span class="kw">export async function</span> <span class="fn">addToCart</span>(productId: <span class="obj">string</span>) {
+  <span class="kw">const</span> user <span class="op">=</span> <span class="kw">await</span> <span class="fn">requireUser</span>()           <span class="cmt">// auth check every time</span>
+  <span class="kw">await</span> db.cart.<span class="fn">add</span>(user.id, productId)
+  <span class="fn">revalidatePath</span>(<span class="str">'/cart'</span>)                 <span class="cmt">// refresh cached data that changed</span>
+}</code></pre>
+  </div>
+
+  <h3>The layers between request and HTML</h3>
+  <ul>
+    <li><strong>Proxy</strong> (<code>proxy.ts</code>, called <code>middleware.ts</code> before Next.js 16) — runs before routing: redirects, rewrites, locale detection, cheap auth checks.</li>
+    <li><strong>Rendering</strong> — static at build, or dynamic per request (next section).</li>
+    <li><strong>Caching</strong> — whether data and rendered output are reused between requests. In Next.js 16 you opt in with the <code>'use cache'</code> directive (with <code>cacheComponents</code> on); older versions cached <code>fetch</code> by default in 14 and stopped in 15. Check your version's docs: this is the part of Next.js that changes most.</li>
+    <li><strong>Client router cache</strong> — pages you already visited, kept in memory for instant back/forward.</li>
+  </ul>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 16</span><span class="etitle">Draw the boundary</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Take one page of your app and mark each component: server or client, and why.</span></li>
+      <li><span class="chk"></span><span>Find the highest <code>'use client'</code> in a Next.js project and try to push it one level lower.</span></li>
+      <li><span class="chk"></span><span>Add <code>loading.tsx</code> and <code>error.tsx</code> to one route segment and trigger both.</span></li>
+      <li><span class="chk"></span><span>Write a Server Action that validates its input and checks auth before writing.</span></li>
+      <li><span class="chk"></span><span>Check your Next.js version and write down whether its data is cached by default.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 17 ===== -->
+<section id="s17">
+  <div class="tag">Rendering & frameworks · 17</div>
+  <h2><span class="emoji">🖨️</span>SSR, CSR, SSG, ISR</h2>
+  <p class="intro">All four answer one question: <strong>when, and where, is the HTML built?</strong> In the browser after JS loads, on the server for each request, once at build time, or at build time and then refreshed now and then.</p>
+
+  <h3>The four strategies on one timeline</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Where the HTML comes from</span></div>
+    <pre><code><span class="hl">CSR</span>  server sends empty &lt;div id="root"&gt; + JS → browser fetches data → renders
+     <span class="cmt">blank screen until JS runs · cheap hosting · weak SEO</span>
+
+<span class="hl">SSR</span>  request → server fetches data → renders HTML → browser shows it → hydrates
+     <span class="cmt">always fresh · TTFB depends on the slowest data · server cost per request</span>
+
+<span class="hl">SSG</span>  build → HTML files on a CDN → every request gets the same file
+     <span class="cmt">fastest possible · stale until the next deploy</span>
+
+<span class="hl">ISR</span>  build → CDN → after N seconds (or on demand) the page is rebuilt in the background
+     <span class="cmt">CDN speed · data at most N seconds old · first visitor after expiry still gets the old page</span></code></pre>
+  </div>
+
+  <h3>Side by side</h3>
+  <table>
+    <tr><th></th><th>CSR</th><th>SSR</th><th>SSG</th><th>ISR</th></tr>
+    <tr><td>HTML built</td><td>In the browser</td><td>Per request</td><td>At build</td><td>At build + on revalidate</td></tr>
+    <tr><td>First paint</td><td class="nn">Slow</td><td class="mid">Medium</td><td class="y">Fast</td><td class="y">Fast</td></tr>
+    <tr><td>Data freshness</td><td class="y">Live</td><td class="y">Live</td><td class="nn">Deploy-old</td><td class="mid">N seconds old</td></tr>
+    <tr><td>SEO</td><td class="nn">Weak</td><td class="y">Good</td><td class="y">Good</td><td class="y">Good</td></tr>
+    <tr><td>Server cost</td><td class="y">None</td><td class="nn">Every request</td><td class="y">None</td><td class="y">Low</td></tr>
+    <tr><td>Per-user content</td><td class="y">Yes</td><td class="y">Yes</td><td class="nn">No</td><td class="nn">No</td></tr>
+    <tr><td>Typical use</td><td>Dashboards, admin panels</td><td>Search results, feeds, cart</td><td>Docs, marketing, blog</td><td>Product pages, catalogs</td></tr>
+  </table>
+
+  <h3>How Next.js picks one</h3>
+  <p>In the App Router you don't name a strategy. Next.js decides per route from what your code uses:</p>
+  <div class="code">
+    <div class="head"><span class="lang">The same route, four ways</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// SSG — no request data used → rendered at build</span>
+<span class="kw">export default async function</span> <span class="fn">Page</span>() { <span class="kw">const</span> faq <span class="op">=</span> <span class="kw">await</span> <span class="fn">getFaq</span>(); … }
+
+<span class="cmt">// SSG for dynamic paths — pre-build these ids</span>
+<span class="kw">export async function</span> <span class="fn">generateStaticParams</span>() {
+  <span class="kw">return</span> (<span class="kw">await</span> <span class="fn">getTopProducts</span>()).<span class="fn">map</span>(p <span class="op">=></span> ({ id: p.id }))
+}
+
+<span class="cmt">// ISR — rebuild at most once a minute…</span>
+<span class="kw">export const</span> revalidate <span class="op">=</span> <span class="num">60</span>
+<span class="cmt">// …or on demand when data changes (in a Server Action or webhook)</span>
+<span class="fn">revalidateTag</span>(<span class="str">'products'</span>)
+
+<span class="cmt">// SSR — reading request data makes the route dynamic</span>
+<span class="kw">const</span> session <span class="op">=</span> (<span class="kw">await</span> <span class="fn">cookies</span>()).<span class="fn">get</span>(<span class="str">'session'</span>)
+
+<span class="cmt">// CSR — a 'use client' component fetching in the browser (e.g. TanStack Query)</span></code></pre>
+  </div>
+
+  <h3>Mixing them is the real answer</h3>
+  <p>A real app is never one strategy. Pick per route, and inside a route per part of the page:</p>
+  <ul>
+    <li><strong>Streaming SSR</strong> — send the page shell at once and stream slow parts in as their data arrives (<code>&lt;Suspense&gt;</code> / <code>loading.tsx</code>). TTFB no longer waits for the slowest query.</li>
+    <li><strong>Static shell + dynamic holes</strong> — the static parts come from the CDN and the per-user parts (cart count, "hello, Sardor") render per request. Next.js calls this Partial Prerendering; Astro calls it server islands (section 19).</li>
+  </ul>
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>Rule of thumb:</strong> start as static as the data allows. Move a route to ISR when data changes, to SSR when it's per user or must be exact (prices at checkout, stock), and keep CSR for screens behind a login where SEO doesn't matter.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 17</span><span class="etitle">Pick a strategy per route</span></div>
+    <ul>
+      <li><span class="chk"></span><span>For an online shop, assign CSR/SSR/SSG/ISR to: home, product page, search, cart, admin orders, FAQ.</span></li>
+      <li><span class="chk"></span><span>Run <code>next build</code> and read which routes it marks static (○) and dynamic (ƒ).</span></li>
+      <li><span class="chk"></span><span>Make one static route dynamic by reading <code>cookies()</code>, then check the build output again.</span></li>
+      <li><span class="chk"></span><span>Add <code>revalidate</code> to a route and prove with a timestamp that it updates after the interval.</span></li>
+      <li><span class="chk"></span><span>Open a CSR page with JavaScript disabled and compare it with an SSR page.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 18 ===== -->
+<section id="s18">
+  <div class="tag">Rendering & frameworks · 18</div>
+  <h2><span class="emoji">💧</span>Hydration and partial hydration</h2>
+  <p class="intro">Server rendering gives you HTML fast, but that HTML is dead: buttons don't click. <strong>Hydration</strong> is React bringing it to life in the browser, and it's often the biggest performance cost of an SSR app.</p>
+
+  <h3>What hydration actually does</h3>
+  <div class="code">
+    <div class="head"><span class="lang">From HTML to interactive</span></div>
+    <pre><code>1. HTML arrives            → user <span class="hl">sees</span> the page        (FCP / LCP)
+2. JS bundle downloads     → nothing changes visually
+3. React runs ALL components again in the browser, building the same tree
+4. React attaches event handlers to the existing DOM (it does not recreate it)
+5. Page is <span class="hl">interactive</span>                                 (clicks finally work)
+
+<span class="cmt">The gap between 1 and 5 is the "uncanny valley": the page looks ready but isn't.</span></code></pre>
+  </div>
+  <p>The cost grows with <strong>how much JS the page ships</strong>, not with how interactive it is. A long article with one "like" button still hydrates every paragraph component if they are all React components in the client bundle.</p>
+
+  <h3>Hydration mismatches</h3>
+  <p>Step 3 must produce exactly the HTML the server sent. If not, React warns, and in the worst case throws away the server HTML and re-renders that part from scratch.</p>
+  <table>
+    <tr><th>Cause</th><th>Fix</th></tr>
+    <tr><td><code>new Date()</code>, <code>Math.random()</code>, time zones</td><td>Compute on the server and pass as a prop, or render it in <code>useEffect</code></td></tr>
+    <tr><td><code>typeof window !== 'undefined'</code> branches in render</td><td>Render the same thing first, switch after mount (<code>useEffect</code>)</td></tr>
+    <tr><td>Reading <code>localStorage</code> during render</td><td>Read it in an effect, or keep the value in a cookie the server can read</td></tr>
+    <tr><td>Invalid HTML (<code>&lt;div&gt;</code> inside <code>&lt;p&gt;</code>)</td><td>Fix the markup: the browser "repairs" it differently from React</td></tr>
+    <tr><td>Browser extensions changing the DOM</td><td>Not your bug. <code>suppressHydrationWarning</code> only for one known element</td></tr>
+  </table>
+
+  <h3>Making hydration cheaper: four levels</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc5)">Full hydration</h5><ul><li>The whole page hydrates in one block</li><li>Classic SSR (React 17, Pages Router)</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc4)">Selective / progressive</h5><ul><li>React 18+: each <code>&lt;Suspense&gt;</code> boundary hydrates on its own</li><li>The part the user clicks hydrates first</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc)">Partial hydration</h5><ul><li>Only interactive parts are hydrated</li><li>Static parts never ship JS</li><li>RSC, Astro islands</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">Resumability</h5><ul><li>No hydration step at all</li><li>Server state is serialized into HTML, code loads on first interaction</li><li>Qwik</li></ul></div>
+  </div>
+
+  <h3>React Server Components are partial hydration</h3>
+  <p>In section 16's product page, <code>&lt;Description&gt;</code> is a Server Component: its HTML is sent, its code is not, and React skips it during hydration. Only <code>&lt;AddToCartButton&gt;</code> hydrates. Every component you keep on the server is one less thing to download, run and hydrate.</p>
+  <div class="note pro"><span class="ico">🧠</span><div class="body">The RSC <strong>payload</strong> still travels to the browser (the serialized tree, inlined in the HTML), so huge server-rendered pages are not free. They are just much cheaper than shipping the components.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 18</span><span class="etitle">Measure hydration</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Record a Performance profile of an SSR page and find the hydration task on the main thread.</span></li>
+      <li><span class="chk"></span><span>Cause a hydration mismatch with <code>Date.now()</code>, read the error, then fix it.</span></li>
+      <li><span class="chk"></span><span>Wrap a slow widget in <code>&lt;Suspense&gt;</code> and check that the rest of the page becomes interactive earlier.</span></li>
+      <li><span class="chk"></span><span>Move one static component from client to server and compare the bundle size.</span></li>
+      <li><span class="chk"></span><span>Explain in your own words the difference between partial hydration and resumability.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 19 ===== -->
+<section id="s19">
+  <div class="tag">Rendering & frameworks · 19</div>
+  <h2><span class="emoji">🏝️</span>Astro and Islands Architecture</h2>
+  <p class="intro">Next.js starts from an app and removes JS where it can. Astro does the opposite: the page is <strong>static HTML with zero JS by default</strong>, and you add small interactive "islands" only where you need them.</p>
+
+  <h3>The mental model</h3>
+  <div class="code">
+    <div class="head"><span class="lang">An islands page</span></div>
+    <pre><code>┌──────────────────────── static HTML (0 KB JS) ────────────────────────┐
+│  header, nav, article text, images, footer                            │
+│                                                                       │
+│   ┌──────────────┐                         ┌───────────────────┐      │
+│   │ Search       │  ← React, hydrates on    │ Image carousel    │      │
+│   │   (load)     │    page load            │   (visible)       │      │
+│   └──────────────┘                         └───────────────────┘      │
+│                       ┌──────────────────┐                            │
+│                       │ Comments (Vue)   │  ← hydrates when scrolled   │
+│                       │   (visible)      │    into view               │
+│                       └──────────────────┘                            │
+└───────────────────────────────────────────────────────────────────────┘
+Each island hydrates on its own, with its own JS. The "sea" never does.</code></pre>
+  </div>
+
+  <h3>Client directives: you choose when an island wakes up</h3>
+  <div class="code">
+    <div class="head"><span class="lang">src/pages/blog/[slug].astro</span><button class="copy">copy</button></div>
+    <pre><code>---
+<span class="cmt">// runs on the server / at build only — never in the browser</span>
+<span class="kw">import</span> Search <span class="kw">from</span> <span class="str">'../components/Search.tsx'</span>
+<span class="kw">import</span> Carousel <span class="kw">from</span> <span class="str">'../components/Carousel.tsx'</span>
+<span class="kw">import</span> Comments <span class="kw">from</span> <span class="str">'../components/Comments.vue'</span>
+<span class="kw">const</span> post <span class="op">=</span> <span class="kw">await</span> <span class="fn">getPost</span>(Astro.params.slug)
+---
+<span class="tg">&lt;h1&gt;</span>{post.title}<span class="tg">&lt;/h1&gt;</span>
+<span class="tg">&lt;article</span> <span class="pr">set:html</span><span class="op">=</span>{post.html} <span class="tg">/&gt;</span>               <span class="cmt">&lt;!-- plain HTML --&gt;</span>
+
+<span class="tg">&lt;Search</span> <span class="pr">client:load</span> <span class="tg">/&gt;</span>                        <span class="cmt">&lt;!-- hydrate right away --&gt;</span>
+<span class="tg">&lt;Carousel</span> <span class="pr">client:visible</span> <span class="pr">images</span><span class="op">=</span>{post.images} <span class="tg">/&gt;</span> <span class="cmt">&lt;!-- when scrolled into view --&gt;</span>
+<span class="tg">&lt;Comments</span> <span class="pr">client:idle</span> <span class="tg">/&gt;</span>                      <span class="cmt">&lt;!-- when the browser is idle --&gt;</span>
+<span class="tg">&lt;Carousel</span> <span class="tg">/&gt;</span>                                   <span class="cmt">&lt;!-- no directive: HTML only, never hydrates --&gt;</span></code></pre>
+  </div>
+  <table>
+    <tr><th>Directive</th><th>Hydrates</th><th>Use for</th></tr>
+    <tr><td><code>client:load</code></td><td>Immediately</td><td>Above-the-fold, must work at once</td></tr>
+    <tr><td><code>client:idle</code></td><td>When the main thread is free</td><td>Lower priority widgets</td></tr>
+    <tr><td><code>client:visible</code></td><td>When it enters the viewport</td><td>Anything below the fold</td></tr>
+    <tr><td><code>client:media="(max-width: 768px)"</code></td><td>When the media query matches</td><td>Mobile-only menus</td></tr>
+    <tr><td><code>client:only="react"</code></td><td>Client only, no server HTML</td><td>Components that need <code>window</code></td></tr>
+  </table>
+
+  <h3>Server islands</h3>
+  <p>The same idea on the server side: <code>&lt;Avatar server:defer /&gt;</code> renders the page as cached static HTML and fills that one per-user part in with a separate request later. It's the "static shell + dynamic holes" pattern from section 17.</p>
+
+  <h3>Astro vs Next.js</h3>
+  <table>
+    <tr><th></th><th>Astro</th><th>Next.js (App Router)</th></tr>
+    <tr><td>Default</td><td>Static HTML, 0 JS</td><td>Server Components, React runtime always loaded</td></tr>
+    <tr><td>Opt-in to JS</td><td>Per island, with a hydration trigger</td><td>Per subtree, with <code>'use client'</code></td></tr>
+    <tr><td>UI frameworks</td><td>React, Vue, Svelte, Solid… mixed on one page</td><td>React only</td></tr>
+    <tr><td>Client navigation & shared state</td><td class="mid">Islands are isolated (share via nanostores or events)</td><td class="y">One React tree, shared context</td></tr>
+    <tr><td>Best for</td><td>Content sites: docs, blogs, marketing, landing pages</td><td>Apps: dashboards, shops, anything with lots of interaction</td></tr>
+  </table>
+  <div class="note info"><span class="ico">💡</span><div class="body">Islands don't share a React tree, so two islands can't use the same Context. If most of your page is islands talking to each other, you are building an app and Next.js fits better. If most of it is content, Astro will be faster with less effort.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 19</span><span class="etitle">Build an island</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Create an Astro project and check that a page without islands ships 0 KB of JS.</span></li>
+      <li><span class="chk"></span><span>Add one React island with <code>client:visible</code> and watch in the Network tab when its JS loads.</span></li>
+      <li><span class="chk"></span><span>Share state between two islands with a small store (nanostores) instead of Context.</span></li>
+      <li><span class="chk"></span><span>Decide Astro or Next.js for: company blog, seller dashboard, product landing page. Explain each.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 20 ===== -->
+<section id="s20">
+  <div class="tag">Scale · 20</div>
+  <h2><span class="emoji">🧩</span>Micro-frontends in practice</h2>
+  <p class="intro">Section 11 covered <em>whether</em> to use micro-frontends. This one is about <strong>how to build them</strong> once the answer is yes: composition, sharing, communication and deployment.</p>
+
+  <h3>Where the pieces are put together</h3>
+  <table>
+    <tr><th>Composition</th><th>How</th><th>Trade-off</th></tr>
+    <tr><td><strong>Client-side</strong></td><td>Shell loads remote JS at runtime (Module Federation, import maps)</td><td>Most flexible; more JS and a loading waterfall</td></tr>
+    <tr><td><strong>Server / edge-side</strong></td><td>Server stitches HTML fragments (SSI/ESI, a fragment gateway)</td><td>Good for SEO and first paint; harder to make interactive</td></tr>
+    <tr><td><strong>Route-based</strong></td><td>Each URL prefix is a separate app behind one domain (Next.js Multi-Zones)</td><td>Simplest; a hard page reload between apps</td></tr>
+    <tr><td><strong>Build-time</strong></td><td>MFEs are npm packages, assembled at build</td><td>Easy; loses independent deployment, the main reason for MFEs</td></tr>
+  </table>
+
+  <h3>Module Federation, the minimum setup</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Remote exposes, host consumes</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// checkout/ (remote) — bundler config</span>
+<span class="kw">new</span> <span class="obj">ModuleFederationPlugin</span>({
+  name: <span class="str">'checkout'</span>,
+  filename: <span class="str">'remoteEntry.js'</span>,
+  exposes: { <span class="str">'./CheckoutPage'</span>: <span class="str">'./src/pages/checkout'</span> },
+  shared: { react: { singleton: <span class="kw">true</span> }, <span class="str">'react-dom'</span>: { singleton: <span class="kw">true</span> } },
+})
+
+<span class="cmt">// shell/ (host)</span>
+<span class="kw">new</span> <span class="obj">ModuleFederationPlugin</span>({
+  name: <span class="str">'shell'</span>,
+  remotes: { checkout: <span class="str">'checkout@https://checkout.example.com/remoteEntry.js'</span> },
+  shared: { react: { singleton: <span class="kw">true</span> }, <span class="str">'react-dom'</span>: { singleton: <span class="kw">true</span> } },
+})
+
+<span class="cmt">// shell/src/app/router.tsx — load on demand, guard against failure</span>
+<span class="kw">const</span> CheckoutPage <span class="op">=</span> <span class="fn">lazy</span>(() <span class="op">=></span> <span class="kw">import</span>(<span class="str">'checkout/CheckoutPage'</span>))
+<span class="tg">&lt;ErrorBoundary</span> <span class="pr">fallback</span><span class="op">=</span>{<span class="tg">&lt;CheckoutUnavailable /&gt;</span>}<span class="tg">&gt;</span>
+  <span class="tg">&lt;Suspense</span> <span class="pr">fallback</span><span class="op">=</span>{<span class="tg">&lt;Spinner /&gt;</span>}<span class="tg">&gt;&lt;CheckoutPage /&gt;&lt;/Suspense&gt;</span>
+<span class="tg">&lt;/ErrorBoundary&gt;</span></code></pre>
+  </div>
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><code>singleton: true</code> for React is not optional: two copies of React on one page break hooks ("Invalid hook call"). And always wrap a remote in an error boundary. A remote is a network request to another team's deploy, so it <em>will</em> fail sometimes.</div></div>
+
+  <h3>Communication: keep the contract small</h3>
+  <ul>
+    <li><strong>The URL</strong> — the best shared state there is. <code>/checkout?cart=123</code> needs no coupling at all.</li>
+    <li><strong>Props from the shell</strong> — for the few things every MFE needs: user, locale, theme.</li>
+    <li><strong>Browser events</strong> — <code>window.dispatchEvent(new CustomEvent('cart:updated', { detail }))</code> for "something happened" messages. Document the event names like an API.</li>
+    <li><strong>Each MFE owns its own data</strong> — it calls its own backend. A shared global Redux store across MFEs brings back all the coupling you split to escape.</li>
+  </ul>
+
+  <h3>What must stay shared (and versioned)</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Design system</h5><ul><li>A versioned package of components and tokens</li><li>Otherwise every MFE drifts to its own blue</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc3)">Shell responsibilities</h5><ul><li>Auth, top-level routing, layout, error pages</li><li>Nothing domain-specific</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">Style isolation</h5><ul><li>CSS Modules or a per-MFE prefix</li><li>No global selectors outside the shell</li></ul></div>
+  </div>
+
+  <h3>Deploying independently, for real</h3>
+  <p>Each MFE has its own repo or monorepo package (section 12), its own pipeline and its own URL. The shell reads remote URLs from a <strong>manifest</strong> at runtime instead of hard-coding them, so a team can release or roll back without redeploying the shell. Contract tests or a shared types package catch breaking changes before they reach production.</p>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 20</span><span class="etitle">Split one app in two</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Build a shell and one remote with Module Federation that share a single React copy.</span></li>
+      <li><span class="chk"></span><span>Stop the remote's server and check that the shell shows a fallback instead of a white screen.</span></li>
+      <li><span class="chk"></span><span>Send a <code>cart:updated</code> custom event from the remote and show the count in the shell header.</span></li>
+      <li><span class="chk"></span><span>Load the remote URL from a JSON manifest instead of the bundler config.</span></li>
+      <li><span class="chk"></span><span>Write the contract between shell and remote: props, events, routes it owns.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- ===== 21 ===== -->
+<section id="s21">
+  <div class="tag">Scale · 21</div>
+  <h2><span class="emoji">🌐</span>Large-scale frontend system design</h2>
+  <p class="intro">This is where the whole course meets. Designing a large frontend means <strong>choosing, per part of the product</strong>, a code architecture, a rendering strategy, a data layer and a way to deploy it, and then making it fast, safe and observable.</p>
+
+  <h3>A framework for any design question</h3>
+  <p>Whether it's a design interview or a real kickoff, walk through the same five steps in order:</p>
+  <table>
+    <tr><th>Step</th><th>Questions</th></tr>
+    <tr><td><strong>1 · Requirements</strong></td><td>Who are the users? Core flows? Non-functional: SEO, devices, slow networks, languages, offline, how many users and teams?</td></tr>
+    <tr><td><strong>2 · Architecture</strong></td><td>Which apps and routes? Rendering per route (section 17)? Monolith or MFEs (10, 11)? Code structure (FSD, 07)?</td></tr>
+    <tr><td><strong>3 · Data model</strong></td><td>Which entities live on the client? Server state vs client state (09)? Where is it cached and for how long?</td></tr>
+    <tr><td><strong>4 · Interfaces</strong></td><td>Component APIs, the API contract with the backend, pagination, error shapes, real-time updates?</td></tr>
+    <tr><td><strong>5 · Optimizations</strong></td><td>Performance, accessibility, security, i18n, observability, rollout.</td></tr>
+  </table>
+
+  <h3>Worked example: a marketplace</h3>
+  <p>A buyer website, a seller dashboard and an admin panel, served to millions of users by a few teams:</p>
+  <div class="code">
+    <div class="head"><span class="lang">One product, three apps, one monorepo</span></div>
+    <pre><code><span class="dir">apps/</span>
+├── <span class="dir">website/</span>   Next.js   <span class="cmt"># public, SEO-critical</span>
+│     home ........ ISR (60s)       product page ... ISR + on-demand revalidate on price change
+│     search ...... SSR + streaming catalog ........ ISR
+│     cart/checkout SSR, no cache   blog/help ...... SSG (or a separate Astro app)
+├── <span class="dir">seller/</span>    React SPA <span class="cmt"># behind login, no SEO → CSR, TanStack Query</span>
+└── <span class="dir">admin/</span>     React SPA <span class="cmt"># internal → CSR</span>
+<span class="dir">packages/</span>
+├── <span class="dir">ui/</span>          <span class="cmt"># design system: tokens + components, shared by all three</span>
+├── <span class="dir">api-client/</span>  <span class="cmt"># generated from the backend's OpenAPI spec</span>
+└── <span class="dir">config/</span>      <span class="cmt"># eslint (with FSD boundary rules), tsconfig</span>
+
+Each app: FSD inside · modular monolith · micro-frontends only if teams block each other</code></pre>
+  </div>
+
+  <h3>The data layer</h3>
+  <ul>
+    <li><strong>Server state in a query cache</strong> (TanStack Query, RSC fetches) with deliberate cache times. Not in a global store.</li>
+    <li><strong>Cursor pagination</strong> for feeds and infinite scroll; offset only for small admin tables.</li>
+    <li><strong>Optimistic updates</strong> for cheap, likely-to-succeed actions (like, add to cart) with a rollback on error.</li>
+    <li><strong>Real-time</strong>: polling first, then SSE or WebSockets only where seconds matter (chat, order status).</li>
+    <li><strong>Types from the contract</strong>: generate the client from OpenAPI so a backend change breaks the build, not production.</li>
+  </ul>
+
+  <h3>Performance as a budget, not a wish</h3>
+  <table>
+    <tr><th>Metric</th><th>Good (75th percentile of real users)</th><th>Main levers</th></tr>
+    <tr><td><strong>LCP</strong> — main content visible</td><td class="y">≤ 2.5 s</td><td>SSG/ISR + CDN, priority hero image, no client-side data waterfall</td></tr>
+    <tr><td><strong>INP</strong> — response to input</td><td class="y">≤ 200 ms</td><td>Less JS, Server Components, transitions, no long tasks</td></tr>
+    <tr><td><strong>CLS</strong> — layout stability</td><td class="y">≤ 0.1</td><td>Fixed image sizes, reserved space for ads and banners, font loading</td></tr>
+  </table>
+  <p>Set a JS budget per route (for example 150 KB compressed for the product page) and fail CI when a PR goes over it. Budgets that nobody checks are just hopes.</p>
+
+  <h3>The cross-cutting concerns</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Observability</h5><ul><li>Error tracking with source maps</li><li>Real-user Web Vitals per route</li><li>Release tags to tie errors to deploys</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">Security</h5><ul><li>No <code>dangerouslySetInnerHTML</code> on unsanitized input</li><li>Content-Security-Policy</li><li>Auth in httpOnly cookies, CSRF protection</li><li>Validate every Server Action</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc3)">i18n & a11y</h5><ul><li>Locale in the URL (<code>/uz/…</code>, <code>/ru/…</code>) for SEO</li><li>Semantic HTML, keyboard paths, contrast checks in CI</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc4)">Delivery</h5><ul><li>Feature flags to ship dark and roll out by percent</li><li>Preview deploy per PR</li><li>Instant rollback</li></ul></div>
+  </div>
+
+  <div class="note pro"><span class="ico">🧠</span><div class="body"><strong>Say the trade-off out loud.</strong> A good design answer is never "use X". It's "X, because of requirement Y, accepting cost Z, and we'd switch to W if V happens." Then write it down as an ADR (section 14).</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 21</span><span class="etitle">Capstone: design it end to end</span></div>
+    <div class="edesc">Pick a real product (your work project is best) and produce a one-page design.</div>
+    <ul>
+      <li><span class="chk"></span><span>Write the functional and non-functional requirements in ten lines or fewer.</span></li>
+      <li><span class="chk"></span><span>List every route with its rendering strategy and a one-line reason.</span></li>
+      <li><span class="chk"></span><span>Draw the apps/packages layout and say whether it's a modular monolith or micro-frontends.</span></li>
+      <li><span class="chk"></span><span>Define the data layer: what's server state, client state, URL state; cache times for the top 3 queries.</span></li>
+      <li><span class="chk"></span><span>Set LCP/INP/CLS targets and a JS budget for the two most important routes.</span></li>
+      <li><span class="chk"></span><span>Run Lighthouse on your real app and list the three biggest gaps against those targets.</span></li>
+      <li><span class="chk"></span><span>Write ADRs for the two hardest decisions in the design.</span></li>
+    </ul>
+  </div>
+
   <div class="divider"></div>
-  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🏛️ That's the complete map of frontend architecture — from folders to FSD to micro-frontends. The named patterns are just packaged answers to the same handful of timeless principles.</p>
+  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🏛️ That's the complete map of frontend architecture — from folders and FSD to rendering, hydration, islands and system design. The named patterns are just packaged answers to the same handful of timeless principles.</p>
   <a class="up" href="#top">↑ top</a>
 </section>
 
