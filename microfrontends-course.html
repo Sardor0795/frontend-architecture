@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microfrontends: From 0 to 100% — Full Course</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--panel:#161a21;--panel2:#1c212a;--line:#2a303b;--text:#e6e9ef;--muted:#9aa3b2;--accent:#7aa2f7;--green:#9ece6a;--yellow:#e0af68;--red:#f7768e;--purple:#bb9af7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+nav{position:fixed;top:0;left:0;bottom:0;width:290px;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:20px 16px;font-size:14px}
+nav h2{font-size:15px;margin:0 0 12px;color:var(--accent)}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:3px 8px;border-radius:6px}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav .part{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--purple)}
+main{margin-left:290px;max-width:980px;padding:40px 48px 120px}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px}
+h2{font-size:26px;margin:64px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px;color:var(--accent)}
+h4{margin:20px 0 6px}
+a{color:var(--accent)}
+p,li{color:var(--text)}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+:not(pre)>code{background:var(--panel2);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.5}
+pre .file{font:12px ui-monospace,Menlo,monospace;color:var(--yellow);margin:-4px 0 8px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.box{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.tip{border-color:var(--green)}
+.box.warn{border-color:var(--yellow)}
+.box.bad{border-color:var(--red)}
+.box b:first-child{display:block;margin-bottom:4px}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:16px 0}
+.ex>b{color:var(--yellow)}
+details{margin-top:10px;background:var(--panel2);border-radius:8px;padding:8px 14px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+.diagram{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre;background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;color:#c0caf5}
+.lvl{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+.nav-row{display:flex;align-items:center;gap:4px}
+.nav-row a{flex:1}
+.nav-row.done a{color:var(--green)}
+.done-chk{accent-color:var(--green);width:15px;height:15px;cursor:pointer;flex-shrink:0;margin:0}
+h2 .done-chk{width:20px;height:20px;margin-right:12px;vertical-align:-2px}
+#done-count{margin:-6px 0 10px;font-size:12px}
+@media(max-width:900px){nav{display:none}main{margin-left:0;padding:24px}}
+</style>
+</head>
+<body>
+<nav>
+<h2>Microfrontends 0 → 100%</h2>
+<a href="#how">How to use this course</a>
+<div class="part">Part 1 · Foundations</div>
+<a href="#m1">1. What and why</a>
+<a href="#m2">2. When NOT to use them</a>
+<a href="#m3">3. Splitting the app</a>
+<a href="#m4">4. Composition styles</a>
+<a href="#m5">5. Iframes</a>
+<a href="#m6">6. Web Components</a>
+<a href="#m7">7. Server-side and edge composition</a>
+<div class="part">Part 2 · Runtime tools</div>
+<a href="#m8">8. Module Federation basics</a>
+<a href="#m9">9. Module Federation deep dive</a>
+<a href="#m10">10. Module Federation 2.0, Vite, Rspack</a>
+<a href="#m11">11. single-spa and import maps</a>
+<a href="#m12">12. Next.js Multi-Zones</a>
+<div class="part">Part 3 · Making them work together</div>
+<a href="#m13">13. Communication</a>
+<a href="#m14">14. Routing</a>
+<a href="#m15">15. Shared dependencies</a>
+<a href="#m16">16. Styling and design system</a>
+<a href="#m17">17. Auth and cross-cutting concerns</a>
+<a href="#m18">18. Resilience and error handling</a>
+<div class="part">Part 4 · Production</div>
+<a href="#m19">19. Performance</a>
+<a href="#m20">20. Testing</a>
+<a href="#m21">21. Deployment and versioning</a>
+<a href="#m22">22. Monorepo vs polyrepo</a>
+<a href="#m23">23. Security</a>
+<a href="#m24">24. Observability</a>
+<a href="#m25">25. Migrating a monolith</a>
+<a href="#m26">26. Anti-patterns</a>
+<div class="part">Finish</div>
+<a href="#capstone">Capstone project</a>
+<a href="#interview">Interview questions</a>
+<a href="#cheatsheet">Cheat sheet</a>
+<a href="#glossary">Glossary</a>
+</nav>
+<main>
+<p class="muted" style="margin:0 0 16px"><a href="index.html">← The Complete Frontend Architecture Course</a></p>
+<h1>Microfrontends: From 0 to 100%</h1>
+<p class="muted">A full course with explanations, working examples, exercises and answers. Examples use React + TypeScript, but every idea works with any framework.</p>
+
+<h2 id="how">How to use this course</h2>
+<ul>
+<li><b>Prerequisites:</b> modern JavaScript (ES modules, <code>import()</code>, Promises), basic React, basic webpack or Vite, what a CDN and HTTP caching are.</li>
+<li><b>Order:</b> read the modules in order. Parts 1–2 teach the tools, part 3 teaches how to make many apps behave as one, part 4 is what makes you a professional: testing, deploying, migrating, avoiding traps.</li>
+<li><b>Exercises:</b> every module ends with exercises. Try them first, then open <b>Answer</b>. Exercises marked <span class="lvl">build</span> are hands-on: do them in a real folder.</li>
+<li><b>Capstone:</b> at the end you build a small shop made of 4 microfrontends, with a full reference solution.</li>
+</ul>
+<div class="box tip"><b>The one sentence to remember</b>Microfrontends are an <i>organizational</i> tool first and a technical tool second: they let independent teams ship independent parts of one web product without waiting for each other.</div>
+
+<!-- ============================== PART 1 ============================== -->
+
+<h2 id="m1">1. What microfrontends are and why they exist</h2>
+<p>A <b>microfrontend (MFE)</b> is a part of a web application that is owned by one team, built in its own repository or package, tested on its own and <b>deployed on its own</b>, and then combined with other parts so that the user sees one product.</p>
+<p>It is the frontend version of microservices. Backend teams split a big server into services; frontend teams split a big single-page app (a "frontend monolith") into smaller apps.</p>
+
+<h3>1.1 The frontend monolith problem</h3>
+<p>Imagine an e-commerce site built by 40 developers in one React repository:</p>
+<ul>
+<li>Every change goes through one CI pipeline that takes 25 minutes.</li>
+<li>One team's bug blocks everyone's release.</li>
+<li>Upgrading React means changing 600 files owned by 6 teams at once.</li>
+<li>Nobody knows who owns <code>src/utils/helpers.ts</code>.</li>
+</ul>
+<p>Microfrontends answer this by drawing <b>boundaries</b>: the Catalog team owns <code>/products</code>, the Checkout team owns <code>/checkout</code>, and each ships whenever it wants.</p>
+
+<div class="diagram">
+  Monolith                          Microfrontends
+  ┌──────────────────────┐          ┌──────────────── Shell (app container) ─────────────┐
+  │ header  catalog      │          │  header (Platform team)                            │
+  │ cart    checkout     │   ──►    │ ┌──────────┐ ┌──────────┐ ┌───────────┐            │
+  │ account  ...         │          │ │ catalog  │ │   cart   │ │ checkout  │  ...       │
+  │ ONE build, ONE deploy│          │ │ team A   │ │  team B  │ │  team C   │            │
+  └──────────────────────┘          │ └──────────┘ └──────────┘ └───────────┘            │
+                                    │   each: own repo/CI/deploy/version                 │
+                                    └────────────────────────────────────────────────────┘</div>
+
+<h3>1.2 The core vocabulary</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Shell</b> (host, container, app shell)</td><td>The app that loads first. It owns the page layout, top-level routing, auth bootstrap, and loads the MFEs.</td></tr>
+<tr><td><b>Remote</b> (MFE, child app)</td><td>A microfrontend that the shell loads.</td></tr>
+<tr><td><b>Composition</b></td><td>How the pieces are put together into one page: at build time, on the server, at the edge, or in the browser.</td></tr>
+<tr><td><b>Contract</b></td><td>The public interface between shell and MFE: props, events, URL, mount function. It is the "API" of a frontend.</td></tr>
+<tr><td><b>Independent deployment</b></td><td>Deploying MFE A does not require rebuilding or redeploying the shell or MFE B. This is the main property; without it you just have a modular monolith.</td></tr>
+</table>
+
+<h3>1.3 Real benefits</h3>
+<ul>
+<li><b>Team autonomy:</b> each team chooses its release pace.</li>
+<li><b>Smaller blast radius:</b> a broken cart cannot break the product page if it is isolated.</li>
+<li><b>Incremental upgrades:</b> one MFE can move to React 19 while others stay (with care, see module 15).</li>
+<li><b>Incremental migration:</b> rewrite an old AngularJS/jQuery app piece by piece (module 25).</li>
+<li><b>Faster CI:</b> each build is small.</li>
+</ul>
+
+<h3>1.4 Real costs</h3>
+<ul>
+<li>More infrastructure: many pipelines, many deployments, a manifest or registry.</li>
+<li>Risk of a slower page: duplicated libraries, many network requests.</li>
+<li>Consistency is harder: UI drift, different versions of the design system.</li>
+<li>Harder debugging across apps, harder end-to-end testing.</li>
+<li>Integration bugs appear at runtime, not at compile time.</li>
+</ul>
+
+<div class="ex"><b>Exercise 1.1</b> — In your own words, what is the single property that separates "microfrontends" from "a monolith split into npm packages"?
+<details><summary>Answer</summary><p><b>Independent deployment.</b> If the shell must be rebuilt and redeployed every time the cart package changes, you have a modular monolith (still useful, but not microfrontends). With MFEs, the cart team deploys and users get the new cart without the shell changing.</p></details></div>
+
+<div class="ex"><b>Exercise 1.2</b> — List three costs your company would pay if it moved a 5-developer admin panel to microfrontends.
+<details><summary>Answer</summary><ul><li>Extra pipelines and hosting for each MFE plus a shell.</li><li>Shared dependency setup (React singleton, design system versions) and runtime integration bugs.</li><li>Harder local development and E2E testing. With 5 developers in one team, there is no team-coordination problem to solve, so these costs bring almost no benefit.</li></ul></details></div>
+
+<h2 id="m2">2. When NOT to use microfrontends</h2>
+<p>A professional knows when to say no. Use this checklist before you start.</p>
+<table>
+<tr><th>Signal</th><th>Go MFE?</th></tr>
+<tr><td>1–2 teams, under ~15 frontend devs</td><td>Usually <b>no</b>. Use a well-structured monolith (feature folders, lint rules on imports).</td></tr>
+<tr><td>3+ teams stepping on each other in one repo, release queue</td><td><b>Yes</b>, this is the main use case.</td></tr>
+<tr><td>Need to migrate a legacy app gradually</td><td><b>Yes</b>, strangler-fig migration.</td></tr>
+<tr><td>Different parts are really different products (admin, storefront, seller panel)</td><td>Often <b>separate apps</b> with links are enough. No runtime composition needed.</td></tr>
+<tr><td>"We want to use React, Vue and Angular on one page for fun"</td><td><b>No.</b> Mixing frameworks is a cost, not a goal.</td></tr>
+<tr><td>Performance is critical (landing page, SEO-heavy)</td><td>Careful. Prefer server composition or a monolith.</td></tr>
+</table>
+<div class="box warn"><b>Conway's law</b>"Organizations design systems that mirror their own communication structure." Your MFE boundaries should match your <b>team</b> boundaries. If one team owns 4 MFEs, you probably split too much.</div>
+
+<h3>Alternatives to consider first</h3>
+<ul>
+<li><b>Modular monolith:</b> one app, strict folders per domain, ESLint <code>import/no-restricted-paths</code> or Nx module boundaries.</li>
+<li><b>Monorepo with separate apps:</b> <code>apps/admin</code>, <code>apps/shop</code> sharing <code>packages/ui</code>. Linked by normal URLs.</li>
+<li><b>Build-time packages:</b> each team publishes an npm package, the app consumes it. Simple, but no independent deploy.</li>
+</ul>
+
+<div class="ex"><b>Exercise 2.1</b> — A company has a storefront (Next.js), a seller panel and an admin panel, each with its own team, on different domains. Should they compose them with Module Federation into one app?
+<details><summary>Answer</summary><p>No. These are three separate products for three different user groups. They are already independently deployable separate apps. Share code through a design-system package in a monorepo (or npm), and link between them with normal URLs. Runtime composition would add cost and solve no problem.</p></details></div>
+
+<div class="ex"><b>Exercise 2.2</b> — Inside the storefront, 4 teams (search, product page, cart/checkout, account) release together every two weeks and block each other. What would you propose?
+<details><summary>Answer</summary><p>This is the real case for microfrontends. Split <b>vertically by domain</b>: search, product, checkout, account; each team owns its routes. Start with the cheapest composition that works: for a Next.js storefront, <b>Multi-Zones</b> (each team owns a set of URL paths, see module 12). Add runtime composition (Module Federation) only for pieces that must live on the same page, like a mini-cart in the header.</p></details></div>
+
+<h2 id="m3">3. Splitting the app: finding boundaries</h2>
+<h3>3.1 Vertical vs horizontal split</h3>
+<table>
+<tr><th></th><th>Vertical split (by page / route)</th><th>Horizontal split (by fragment on one page)</th></tr>
+<tr><td>Example</td><td><code>/products/*</code> → Catalog MFE, <code>/checkout/*</code> → Checkout MFE</td><td>Product page shows: product info (Catalog), "add to cart" button + mini-cart (Cart), reviews (Reviews)</td></tr>
+<tr><td>Complexity</td><td>Low. One MFE on screen at a time (plus header).</td><td>High. Many MFEs talk on one page.</td></tr>
+<tr><td>Best for</td><td>Most teams. Start here.</td><td>Widgets owned by other teams that must show on someone else's page.</td></tr>
+</table>
+<div class="box tip"><b>Rule of thumb</b>Split vertically by default. Use horizontal split only for small, stable widgets (header, mini-cart, recommendations).</div>
+
+<h3>3.2 Split by business domain, not by technical layer</h3>
+<p>Good boundaries come from Domain-Driven Design <b>bounded contexts</b>: Catalog, Cart, Checkout, Account, Search. Bad boundaries are technical: "the forms MFE", "the tables MFE", "the API MFE". A technical split means every feature touches every MFE, so teams are coupled again.</p>
+
+<h3>3.3 Granularity checklist</h3>
+<ul>
+<li>One MFE is owned by exactly <b>one</b> team. A team can own 1–3 MFEs.</li>
+<li>A typical feature change touches <b>one</b> MFE.</li>
+<li>The MFE has a clear user goal ("browse products", "pay").</li>
+<li>Communication with others is small: a few events, a few URL params.</li>
+<li>If two MFEs always deploy together, merge them.</li>
+</ul>
+
+<div class="ex"><b>Exercise 3.1</b> — Here is a proposed split for a banking web app: <code>mfe-buttons</code>, <code>mfe-forms</code>, <code>mfe-api-client</code>, <code>mfe-charts</code>. What is wrong and what would you propose?
+<details><summary>Answer</summary><p>It is a horizontal, technical split. Every feature (e.g. "transfer money") needs a form, buttons, API calls and maybe a chart, so it would touch all 4 MFEs and all teams. Better: split by domain — <code>accounts</code> (balances, history), <code>transfers</code>, <code>cards</code>, <code>loans</code>, <code>profile</code>. Buttons and forms go into a <b>shared design-system library</b> (a versioned package, not an MFE). The API client lives inside each domain MFE or in a small shared SDK package.</p></details></div>
+
+<div class="ex"><b>Exercise 3.2</b> — Draw (in text) the boundaries for a food-delivery site: restaurant list, restaurant menu, basket, checkout, order tracking, user profile, a header with basket count.
+<details><summary>Answer</summary>
+<div class="diagram">Shell (Platform team): layout, routing, auth, header frame
+ ├─ /                 → discovery MFE   (Discovery team: restaurant list + search)
+ ├─ /r/:id            → menu MFE        (Discovery team or Restaurant team)
+ ├─ /checkout         → checkout MFE    (Ordering team: basket page + payment)
+ ├─ /orders/:id       → tracking MFE    (Logistics team)
+ ├─ /profile          → account MFE     (Identity team)
+ └─ widget in header  → basket-badge    (Ordering team, horizontal, tiny)</div>
+<p>The basket badge is owned by the Ordering team because it owns basket data. The menu page fires a <code>basket:add</code> event; the basket badge and checkout listen to it or read basket state from the Ordering API.</p></details></div>
+
+<h2 id="m4">4. Composition styles: the full map</h2>
+<p>"Composition" is where the pieces are joined. This is the most important design decision.</p>
+<table>
+<tr><th>Where</th><th>Techniques</th><th>Independent deploy?</th><th>Good for</th></tr>
+<tr><td><b>Build time</b></td><td>npm packages, monorepo libraries</td><td>No — host must rebuild</td><td>Shared UI libraries; small teams</td></tr>
+<tr><td><b>Server side</b></td><td>SSI, ESI, Podium, Tailor, fragment fetch in Node, Next.js Multi-Zones</td><td>Yes</td><td>SEO, fast first paint, content sites</td></tr>
+<tr><td><b>Edge</b></td><td>ESI on CDN, Cloudflare Workers / edge middleware stitching HTML</td><td>Yes</td><td>Global sites, caching per fragment</td></tr>
+<tr><td><b>Client side (runtime)</b></td><td>iframes, Web Components, Module Federation, single-spa + import maps, plain <code>import()</code> of ESM bundles</td><td>Yes</td><td>Rich SPAs, dashboards, admin panels</td></tr>
+<tr><td><b>Link-based</b></td><td>Separate apps linked by URL (hard navigation)</td><td>Yes</td><td>The simplest option of all. Always consider it.</td></tr>
+</table>
+
+<h3>4.1 How to choose</h3>
+<ol>
+<li>Can the parts be separate pages linked by URL? → <b>Link-based / Multi-Zones.</b> Done.</li>
+<li>Need SEO and fast first render, mostly content? → <b>Server or edge composition.</b></li>
+<li>Rich SPA, many parts on one page, shared React? → <b>Module Federation.</b></li>
+<li>Mixed frameworks or legacy migration with lifecycle control? → <b>single-spa</b> (often with Module Federation or import maps under it).</li>
+<li>Untrusted or totally separate third-party app? → <b>iframe.</b></li>
+<li>Framework-neutral widget to embed anywhere? → <b>Web Component.</b></li>
+</ol>
+
+<h3>4.2 The simplest runtime composition (no tools)</h3>
+<p>Before learning any tool, understand that runtime composition is just "load a script from another server and call a function it exposes". This is the whole idea; every tool is a nicer version of it.</p>
+<script type="text/plain" data-file="catalog team — catalog.js (deployed to https://catalog.example.com/catalog.js)">
+// The MFE exposes a mount / unmount contract on a global.
+window.catalogMfe = {
+  mount(el, props) {
+    el.innerHTML = `<h2>Products for ${props.userName}</h2><ul><li>Shoes</li><li>Hat</li></ul>`;
+  },
+  unmount(el) {
+    el.innerHTML = '';
+  },
+};
+</script>
+<script type="text/plain" data-file="shell — index.html">
+<div id="app"></div>
+<script>
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+loadScript('https://catalog.example.com/catalog.js')
+  .then(() => window.catalogMfe.mount(document.getElementById('app'), { userName: 'Ann' }))
+  .catch(() => { document.getElementById('app').textContent = 'Catalog is unavailable'; });
+<\/script>
+</script>
+<p>Notice the three parts every solution has: <b>loading</b> code from another origin, a <b>contract</b> (<code>mount/unmount</code> + props), and a <b>fallback</b> when loading fails.</p>
+
+<div class="ex"><b>Exercise 4.1</b> <span class="lvl">build</span> — Using only the pattern above, create two folders <code>shell/</code> and <code>catalog/</code>, serve them on ports 3000 and 3001 (<code>npx serve -l 3001</code>), and make the shell mount the catalog. Then add a button in the shell that unmounts it.
+<details><summary>Answer</summary>
+<script type="text/plain" data-file="shell/index.html">
+<button id="toggle">Toggle catalog</button>
+<div id="app"></div>
+<script>
+const el = document.getElementById('app');
+let mounted = false;
+const ready = new Promise((res, rej) => {
+  const s = document.createElement('script');
+  s.src = 'http://localhost:3001/catalog.js';
+  s.onload = res; s.onerror = rej;
+  document.head.appendChild(s);
+});
+document.getElementById('toggle').onclick = async () => {
+  await ready;
+  if (mounted) window.catalogMfe.unmount(el);
+  else window.catalogMfe.mount(el, { userName: 'Ann' });
+  mounted = !mounted;
+};
+<\/script>
+</script>
+<p>Run <code>npx serve -l 3000</code> in <code>shell/</code> and <code>npx serve -l 3001</code> in <code>catalog/</code>. Change the text in <code>catalog.js</code>, refresh: the shell shows the new version without being changed. That is independent deployment in its smallest form.</p></details></div>
+
+<div class="ex"><b>Exercise 4.2</b> — What is the weakness of putting the contract on <code>window.catalogMfe</code>?
+<details><summary>Answer</summary><p>Global namespace collisions (two MFEs could choose the same name), no types, no versioning, and no dependency sharing — if the catalog bundles React, it ships its own copy. Module Federation and import maps solve these by giving modules real names and a shared dependency system.</p></details></div>
+
+<h2 id="m5">5. Iframes</h2>
+<p>The oldest composition technique and still the strongest <b>isolation</b>: separate JS realm, separate CSS, separate global variables. A crash inside an iframe cannot break the host.</p>
+<h3>Pros and cons</h3>
+<table>
+<tr><th>Pros</th><th>Cons</th></tr>
+<tr><td>Full isolation of JS, CSS, globals<br>Any framework, any version<br>Strong security with <code>sandbox</code><br>Very easy</td><td>Each iframe loads its own everything (slow)<br>Sizing/responsive layout is painful<br>Modals cannot leave the iframe box<br>Deep linking and browser history are tricky<br>Accessibility and SEO are worse</td></tr>
+</table>
+
+<h3>Example: two-way communication with postMessage</h3>
+<script type="text/plain" data-file="host page">
+<iframe id="pay" src="https://payments.example.com/widget"
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        style="width:100%;border:0"></iframe>
+<script>
+const PAY_ORIGIN = 'https://payments.example.com';
+const frame = document.getElementById('pay');
+
+// send data in
+frame.addEventListener('load', () => {
+  frame.contentWindow.postMessage({ type: 'init', amount: 4990, currency: 'UZS' }, PAY_ORIGIN);
+});
+
+// receive data out
+window.addEventListener('message', (e) => {
+  if (e.origin !== PAY_ORIGIN) return;              // ALWAYS check origin
+  if (e.data?.type === 'resize') frame.style.height = e.data.height + 'px';
+  if (e.data?.type === 'paid') location.assign('/orders/' + e.data.orderId);
+});
+<\/script>
+</script>
+<script type="text/plain" data-file="inside the iframe (payments app)">
+const HOST_ORIGIN = 'https://shop.example.com';
+
+window.addEventListener('message', (e) => {
+  if (e.origin !== HOST_ORIGIN) return;
+  if (e.data?.type === 'init') renderForm(e.data.amount, e.data.currency);
+});
+
+// tell the host our height whenever it changes
+new ResizeObserver(() => {
+  parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, HOST_ORIGIN);
+}).observe(document.body);
+
+function onPaid(orderId) {
+  parent.postMessage({ type: 'paid', orderId }, HOST_ORIGIN);
+}
+</script>
+<div class="box bad"><b>Security rule</b>Never use <code>'*'</code> as target origin when sending data, and always check <code>e.origin</code> when receiving. Otherwise any page can talk to your app.</div>
+<p><b>When iframes are the right answer:</b> payments (PCI isolation), third-party plugins, embedding a legacy app you cannot touch, untrusted content.</p>
+
+<div class="ex"><b>Exercise 5.1</b> — Your iframe MFE opens a modal, but the modal is cut off at the iframe edge. Give two fixes.
+<details><summary>Answer</summary><ol><li>The iframe sends <code>postMessage({type:'openModal', ...})</code> and the <b>host</b> renders the modal (the host owns the overlay layer).</li><li>Make the iframe full-viewport while the modal is open (host sets it to <code>position:fixed;inset:0</code> on an <code>expand</code> message, back on <code>collapse</code>).</li></ol><p>If many such problems appear, the iframe is the wrong tool for this piece; move to Web Components or Module Federation.</p></details></div>
+
+<div class="ex"><b>Exercise 5.2</b> — What does <code>sandbox</code> without any value do, and why is <code>allow-scripts allow-same-origin</code> together risky for same-origin content?
+<details><summary>Answer</summary><p>An empty <code>sandbox</code> applies all restrictions: no scripts, no forms, no popups, unique (opaque) origin. If the framed content is from the <b>same origin</b> as the host and you give it both <code>allow-scripts</code> and <code>allow-same-origin</code>, its script can reach into the parent and remove the sandbox attribute from its own iframe, so the sandbox becomes useless. Only combine them for content from a different origin.</p></details></div>
+
+<h2 id="m6">6. Web Components as a microfrontend contract</h2>
+<p>A <b>Custom Element</b> (<code>&lt;mfe-cart&gt;</code>) is a framework-neutral contract: the host just writes HTML; attributes are inputs, DOM events are outputs. The inside can be React, Vue, Svelte or plain JS. <b>Shadow DOM</b> optionally isolates CSS.</p>
+
+<h3>Example: React MFE wrapped as a custom element</h3>
+<script type="text/plain" data-file="cart-mfe/src/element.tsx">
+import { createRoot, type Root } from 'react-dom/client';
+import { Cart } from './Cart';
+import styles from './cart.css?inline'; // Vite: import CSS as a string
+
+class MfeCart extends HTMLElement {
+  static observedAttributes = ['user-id', 'currency'];
+  private root?: Root;
+
+  connectedCallback() {
+    const shadow = this.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = styles;            // styles live inside the shadow root
+    const mountPoint = document.createElement('div');
+    shadow.append(style, mountPoint);
+    this.root = createRoot(mountPoint);
+    this.render();
+  }
+
+  attributeChangedCallback() {
+    this.render();
+  }
+
+  disconnectedCallback() {
+    this.root?.unmount();                   // avoid memory leaks
+  }
+
+  private render() {
+    this.root?.render(
+      <Cart
+        userId={this.getAttribute('user-id') ?? ''}
+        currency={this.getAttribute('currency') ?? 'USD'}
+        onCheckout={(total) =>
+          this.dispatchEvent(new CustomEvent('cart:checkout', {
+            detail: { total }, bubbles: true, composed: true, // composed: crosses shadow boundary
+          }))
+        }
+      />
+    );
+  }
+}
+
+if (!customElements.get('mfe-cart')) customElements.define('mfe-cart', MfeCart);
+</script>
+<script type="text/plain" data-file="host (any framework, or plain HTML)">
+<script type="module" src="https://cart.example.com/element.js"><\/script>
+
+<mfe-cart user-id="42" currency="UZS"></mfe-cart>
+
+<script>
+document.addEventListener('cart:checkout', (e) => {
+  console.log('Total to pay', e.detail.total);
+});
+<\/script>
+</script>
+
+<h3>Things you must know</h3>
+<ul>
+<li>Attributes are <b>strings only</b>. For objects use properties (<code>el.items = [...]</code>) and handle them in a setter.</li>
+<li>Custom element names must contain a dash and can be defined only <b>once</b> per page. Prefix with team or app: <code>cart-mini</code>, <code>acct-profile</code>.</li>
+<li>Shadow DOM isolates CSS both ways — but global things still leak in: inherited properties (<code>font</code>, <code>color</code>) and CSS custom properties (<code>--brand-color</code>). That is actually a good way to pass design tokens.</li>
+<li>Portals (modals, tooltips) rendered to <code>document.body</code> are outside the shadow root and lose its styles. Render them inside the shadow root or use a top-layer <code>&lt;dialog&gt;</code>.</li>
+<li>React 19 has full custom element support (passes properties and listens to custom events). React 18 and older pass only attributes, so use a ref for objects and <code>addEventListener</code> for events.</li>
+</ul>
+
+<div class="ex"><b>Exercise 6.1</b> — Add a <code>items</code> property (an array) to <code>MfeCart</code> so a host can do <code>el.items = [{sku:'A', qty:1}]</code>.
+<details><summary>Answer</summary>
+<script type="text/plain">
+class MfeCart extends HTMLElement {
+  private _items: { sku: string; qty: number }[] = [];
+  get items() { return this._items; }
+  set items(value) {
+    this._items = value;
+    this.render();
+  }
+  // ...and in render(): <Cart items={this._items} ... />
+}
+</script>
+<p>If the host sets the property <b>before</b> the element is defined (script loaded later), the value lands on the plain element instance and hides the setter. Fix it in <code>connectedCallback</code>:</p>
+<script type="text/plain">
+connectedCallback() {
+  if (Object.prototype.hasOwnProperty.call(this, 'items')) {
+    const v = (this as any).items;
+    delete (this as any).items; // remove own property so the class setter is used
+    this.items = v;
+  }
+  // ...rest of connectedCallback
+}
+</script></details></div>
+
+<div class="ex"><b>Exercise 6.2</b> — The host page has a global CSS rule <code>button { background: red }</code>. Does it affect buttons inside <code>&lt;mfe-cart&gt;</code>'s shadow root? And does <code>body { font-family: Inter }</code>?
+<details><summary>Answer</summary><p>The <code>button</code> rule does <b>not</b> apply — selectors don't cross the shadow boundary. The font <b>does</b> apply, because <code>font-family</code> is inherited through the DOM tree, including into shadow roots. Set <code>:host { all: initial; }</code> if you want to block inheritance too (then set your own fonts).</p></details></div>
+
+<h2 id="m7">7. Server-side and edge composition</h2>
+<p>The page HTML is assembled <b>before</b> it reaches the browser. Each team serves an HTML <b>fragment</b>; a composer stitches them. Great for SEO and first paint.</p>
+
+<h3>7.1 SSI (Server Side Includes) in Nginx</h3>
+<script type="text/plain" data-file="nginx.conf">
+server {
+  listen 80;
+  ssi on;
+  location /fragments/header  { proxy_pass http://header-team:3000/; }
+  location /fragments/product { proxy_pass http://catalog-team:3000/product/; }
+  location / { root /usr/share/nginx/html; }
+}
+</script>
+<script type="text/plain" data-file="page template (served by nginx)">
+<html>
+  <body>
+    <!--#include virtual="/fragments/header" -->
+    <main><!--#include virtual="/fragments/product?id=42" --></main>
+  </body>
+</html>
+</script>
+
+<h3>7.2 ESI (Edge Side Includes) on a CDN</h3>
+<p>Same idea, done by a CDN or Varnish: <code>&lt;esi:include src="/fragments/header" /&gt;</code>. Each fragment can have its <b>own cache TTL</b>: header cached 1 hour, price cached 10 seconds.</p>
+
+<h3>7.3 Composition in Node (or an edge worker)</h3>
+<script type="text/plain" data-file="composer/server.ts">
+import express from 'express';
+
+const app = express();
+
+async function fragment(url: string, fallback = '') {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(800) }); // never wait forever
+    return res.ok ? await res.text() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+app.get('/product/:id', async (req, res) => {
+  const [header, product, reviews] = await Promise.all([
+    fragment('http://header-svc/fragment'),
+    fragment(`http://catalog-svc/fragment/product/${encodeURIComponent(req.params.id)}`,
+             '<p>Product temporarily unavailable</p>'),
+    fragment(`http://reviews-svc/fragment/${encodeURIComponent(req.params.id)}`), // optional: empty if down
+  ]);
+  res.send(`<!doctype html><html><body>${header}<main>${product}${reviews}</main></body></html>`);
+});
+
+app.listen(8080);
+</script>
+<p>Each fragment includes its own <code>&lt;link rel="stylesheet"&gt;</code> and <code>&lt;script type="module"&gt;</code> for <b>hydration</b> (making the server HTML interactive). Tools that formalize this: <b>Podium</b> (Node), <b>Tailor</b> (Zalando, streaming), and Next.js Multi-Zones at the route level.</p>
+
+<div class="ex"><b>Exercise 7.1</b> — The reviews service is slow (2 s). The product page must render in under 1 s. How do you design composition?
+<details><summary>Answer</summary><p>Treat reviews as optional: give it a short timeout (e.g. 300 ms) with an empty fallback, or don't compose it on the server at all — render a placeholder and let a small client script fetch reviews after load (lazy). Also stream the response: send header + product first, then reviews when ready (Tailor-style streaming / chunked HTML). Cache the reviews fragment at the edge with a TTL so most requests never wait.</p></details></div>
+
+<div class="ex"><b>Exercise 7.2</b> — Why is <code>encodeURIComponent(req.params.id)</code> in the example important?
+<details><summary>Answer</summary><p>The id comes from the user. Without encoding, a value like <code>../../admin</code> or <code>1?x=</code> could change the internal URL the composer calls (server-side request manipulation). Always treat route params as untrusted input when building URLs to internal services. And fragments themselves must escape user data, since they are injected as raw HTML.</p></details></div>
+
+<!-- ============================== PART 2 ============================== -->
+
+<h2 id="m8">8. Module Federation basics</h2>
+<p><b>Module Federation (MF)</b> lets one JavaScript build load modules from another build <b>at runtime</b>, as if they were normal imports, and lets them <b>share</b> dependencies like React. It started in webpack 5 and is now its own project (Module Federation 2.0) supporting webpack, Rspack, Vite and more.</p>
+
+<h3>8.1 The three ideas</h3>
+<ul>
+<li><b>Remote:</b> a build that <code>exposes</code> modules and produces a small entry file (<code>remoteEntry.js</code> or <code>mf-manifest.json</code>).</li>
+<li><b>Host:</b> a build that declares <code>remotes</code> and imports <code>catalog/ProductList</code> like a local module.</li>
+<li><b>Shared:</b> both declare libraries (<code>react</code>, <code>react-dom</code>) to share; at runtime only one copy is loaded if versions fit.</li>
+</ul>
+<div class="diagram">Browser
+  shell (host) ──loads──► https://catalog.cdn/remoteEntry.js   (tiny: a map of exposed modules)
+        │                         │
+        │   import('catalog/ProductList')
+        └──────────────► fetches catalog chunk for ProductList only
+                           shares react from the shell (singleton) instead of downloading again</div>
+
+<h3>8.2 A complete minimal example (webpack 5)</h3>
+<script type="text/plain" data-file="catalog/webpack.config.js  (REMOTE, port 3001)">
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const { ModuleFederationPlugin } = require('webpack').container;
+const deps = require('./package.json').dependencies;
+
+module.exports = {
+  entry: './src/index.js',
+  mode: 'development',
+  devServer: { port: 3001, headers: { 'Access-Control-Allow-Origin': '*' } },
+  output: { publicPath: 'auto' },            // chunks load from wherever remoteEntry came from
+  module: {
+    rules: [{ test: /\.jsx?$/, exclude: /node_modules/, use: 'babel-loader' }],
+  },
+  resolve: { extensions: ['.js', '.jsx'] },
+  plugins: [
+    new ModuleFederationPlugin({
+      name: 'catalog',                       // global, unique name of this remote
+      filename: 'remoteEntry.js',
+      exposes: {
+        './ProductList': './src/ProductList', // public API: 'catalog/ProductList'
+      },
+      shared: {
+        react: { singleton: true, requiredVersion: deps.react },
+        'react-dom': { singleton: true, requiredVersion: deps['react-dom'] },
+      },
+    }),
+    new HtmlWebpackPlugin({ template: './public/index.html' }), // standalone dev page
+  ],
+};
+</script>
+<script type="text/plain" data-file="catalog/src/ProductList.jsx">
+export default function ProductList({ onAdd }) {
+  const products = [{ sku: 'A1', name: 'Sneakers' }, { sku: 'B2', name: 'Cap' }];
+  return (
+    <ul>
+      {products.map((p) => (
+        <li key={p.sku}>
+          {p.name} <button onClick={() => onAdd(p.sku)}>Add</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+</script>
+<script type="text/plain" data-file="shell/webpack.config.js  (HOST, port 3000)">
+const { ModuleFederationPlugin } = require('webpack').container;
+const deps = require('./package.json').dependencies;
+
+module.exports = {
+  // ...same entry, loaders, HtmlWebpackPlugin as above, devServer port 3000
+  plugins: [
+    new ModuleFederationPlugin({
+      name: 'shell',
+      remotes: {
+        catalog: 'catalog@http://localhost:3001/remoteEntry.js',
+      },
+      shared: {
+        react: { singleton: true, requiredVersion: deps.react },
+        'react-dom': { singleton: true, requiredVersion: deps['react-dom'] },
+      },
+    }),
+  ],
+};
+</script>
+<script type="text/plain" data-file="shell/src/index.js — the async boundary">
+// Do NOT put app code here. This dynamic import gives webpack a moment
+// to negotiate shared modules (react) before anything uses them.
+import('./bootstrap');
+</script>
+<script type="text/plain" data-file="shell/src/bootstrap.jsx">
+import { lazy, Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
+
+const ProductList = lazy(() => import('catalog/ProductList'));
+
+function App() {
+  return (
+    <>
+      <h1>Shop</h1>
+      <Suspense fallback={<p>Loading catalog…</p>}>
+        <ProductList onAdd={(sku) => alert('Added ' + sku)} />
+      </Suspense>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);
+</script>
+<div class="box warn"><b>The famous error</b><code>Shared module is not available for eager consumption</code> — you imported React synchronously in the entry file before shared modules were negotiated. Fix: the <code>index.js → import('./bootstrap')</code> pattern above (do it in <b>both</b> host and remote).</div>
+
+<div class="ex"><b>Exercise 8.1</b> <span class="lvl">build</span> — Build the example above. Then change the catalog's product names, rebuild only the catalog, and confirm the shell shows the change without restarting it.
+<details><summary>Answer</summary><p>Setup per app: <code>npm i react react-dom</code> and <code>npm i -D webpack webpack-cli webpack-dev-server html-webpack-plugin babel-loader @babel/core @babel/preset-react</code>, a <code>.babelrc</code> with <code>{"presets":[["@babel/preset-react",{"runtime":"automatic"}]]}</code>, <code>public/index.html</code> with <code>&lt;div id="root"&gt;</code>. Run both dev servers. Edit <code>ProductList.jsx</code>; the catalog dev server rebuilds; refresh the shell at :3000 and the new names appear. Open DevTools → Network: you'll see <code>remoteEntry.js</code> from :3001 and <b>no second React</b> download.</p></details></div>
+
+<div class="ex"><b>Exercise 8.2</b> — Why is <code>output.publicPath: 'auto'</code> important for a remote?
+<details><summary>Answer</summary><p>The remote's chunks (e.g. <code>src_ProductList_jsx.js</code>) are fetched by the browser of the <b>host</b> page. With a relative path like <code>/</code> they would be requested from the host's origin (:3000) and 404. <code>'auto'</code> makes webpack compute the base URL from where <code>remoteEntry.js</code> was loaded, so chunks come from :3001 (or your CDN).</p></details></div>
+
+<h2 id="m9">9. Module Federation deep dive</h2>
+
+<h3>9.1 Shared module options (the most important table in MF)</h3>
+<table>
+<tr><th>Option</th><th>What it does</th><th>Use for</th></tr>
+<tr><td><code>singleton: true</code></td><td>Only one version is ever loaded on the page; highest available version wins.</td><td>Libraries with global state: <code>react</code>, <code>react-dom</code>, <code>react-router</code>, state libs, design system with context, <code>@tanstack/react-query</code>.</td></tr>
+<tr><td><code>requiredVersion: '^18.2.0'</code></td><td>Semver range this build needs. If the loaded singleton doesn't satisfy it you get a warning (or error with <code>strictVersion</code>).</td><td>Always set it from <code>package.json</code>.</td></tr>
+<tr><td><code>strictVersion: true</code></td><td>Throw instead of warn when version is incompatible (non-singletons fall back to own copy).</td><td>When a mismatch would be a real bug.</td></tr>
+<tr><td><code>eager: true</code></td><td>Put the shared module in the initial chunk instead of async. Removes the need for the bootstrap trick but increases initial size and breaks sharing for that lib.</td><td>Rarely. Prefer the bootstrap pattern.</td></tr>
+<tr><td><code>import: false</code></td><td>Do not bundle a fallback; must come from the host.</td><td>Remotes that are only ever used inside one known host.</td></tr>
+<tr><td><code>shareScope</code></td><td>Name of the sharing pool (default <code>'default'</code>).</td><td>Isolate groups (e.g. legacy React 17 MFEs in their own scope).</td></tr>
+</table>
+
+<h3>9.2 How version negotiation works</h3>
+<ol>
+<li>Each container registers what it can provide: "I have react 18.3.1".</li>
+<li>When a module is first needed, the runtime picks a version: for singletons the <b>highest</b> registered version; for non-singletons the highest version that satisfies the consumer's <code>requiredVersion</code>, else the consumer's own fallback.</li>
+<li>Result: a remote built with React 18.2 on a page whose host has React 18.3 uses 18.3. Fine for minor versions; dangerous for majors.</li>
+</ol>
+<div class="box bad"><b>Major versions</b>Two React majors cannot share a singleton. If the host has React 19 and a remote requires React 17, either upgrade the remote, or mount it as an isolated app with its own React (separate share scope, mount/unmount contract instead of sharing components).</div>
+
+<h3>9.3 Expose a mount function, not only components</h3>
+<p>Exposing a React component couples the host to React. Exposing a <b>mount function</b> is framework-neutral and lets the remote use a different React version or framework:</p>
+<script type="text/plain" data-file="catalog/src/mount.tsx (exposed as './mount')">
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
+
+export type CatalogProps = { basePath: string; onAddToCart(sku: string): void };
+
+export function mount(el: HTMLElement, props: CatalogProps) {
+  const root = createRoot(el);
+  root.render(<App {...props} />);
+  return {
+    update(next: CatalogProps) { root.render(<App {...next} />); },
+    unmount() { root.unmount(); },
+  };
+}
+</script>
+<script type="text/plain" data-file="shell/src/RemoteApp.tsx — generic adapter">
+import { useEffect, useRef } from 'react';
+
+type Mounted<P> = { update(p: P): void; unmount(): void };
+type MountFn<P> = (el: HTMLElement, p: P) => Mounted<P>;
+
+export function RemoteApp<P>({ load, props }: { load: () => Promise<{ mount: MountFn<P> }>; props: P }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const app = useRef<Mounted<P>>();
+
+  useEffect(() => {
+    let cancelled = false;
+    load().then(({ mount }) => {
+      if (!cancelled && ref.current) app.current = mount(ref.current, props);
+    });
+    return () => { cancelled = true; app.current?.unmount(); app.current = undefined; };
+  }, [load]); // mount once per remote
+
+  useEffect(() => { app.current?.update(props); }, [props]);
+
+  return <div ref={ref} />;
+}
+
+// usage (keep `load` stable: define it at module level)
+// const loadCatalog = () => import('catalog/mount');
+// <RemoteApp load={loadCatalog} props={{ basePath: '/products', onAddToCart }} />
+</script>
+
+<h3>9.4 Dynamic remotes (URLs decided at runtime)</h3>
+<p>Hard-coding <code>catalog@http://localhost:3001/remoteEntry.js</code> in the host build is bad for production: you want to change the remote URL (new version, rollback, other environment) <b>without rebuilding the shell</b>. Use a runtime manifest:</p>
+<script type="text/plain" data-file="https://shop.example.com/mfe-manifest.json (owned by the platform/deploy pipeline)">
+{
+  "catalog":  "https://cdn.example.com/catalog/1.8.2/remoteEntry.js",
+  "cart":     "https://cdn.example.com/cart/3.1.0/remoteEntry.js",
+  "account":  "https://cdn.example.com/account/0.9.4/remoteEntry.js"
+}
+</script>
+<p>With plain webpack 5 you can load a container manually (low-level API, good to understand):</p>
+<script type="text/plain" data-file="shell/src/loadRemote.ts — webpack 5 low-level API">
+declare const __webpack_init_sharing__: (scope: string) => Promise<void>;
+declare const __webpack_share_scopes__: { default: unknown };
+
+const containers: Record<string, Promise<any>> = {};
+
+function loadEntry(url: string, scope: string) {
+  return (containers[scope] ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = async () => {
+      const container = (window as any)[scope];       // remote registers itself as window[name]
+      await __webpack_init_sharing__('default');
+      await container.init(__webpack_share_scopes__.default);
+      resolve(container);
+    };
+    s.onerror = () => { delete containers[scope]; reject(new Error(`Remote ${scope} failed`)); };
+    document.head.appendChild(s);
+  }));
+}
+
+export async function loadRemote<T>(url: string, scope: string, module: string): Promise<T> {
+  const container = await loadEntry(url, scope);
+  const factory = await container.get(module);        // e.g. './mount'
+  return factory();
+}
+</script>
+<p>In practice you use the Module Federation 2.0 runtime (next module), which does all of this for you, plus preloading, retries and types.</p>
+
+<h3>9.5 TypeScript for remotes</h3>
+<p>The host's TypeScript doesn't know what <code>catalog/mount</code> is. Options from simple to best:</p>
+<ol>
+<li>Ambient declaration: <code>declare module 'catalog/mount' { export function mount(...): ... }</code> in <code>remotes.d.ts</code>. Simple, but can drift.</li>
+<li>A shared <b>contracts package</b> (<code>@shop/contracts</code>) with the types; both sides depend on it.</li>
+<li>MF 2.0 <b>automatic type generation</b> (<code>dts</code> option): the remote publishes types next to its manifest, the host downloads them into <code>@mf-types</code>.</li>
+</ol>
+
+<div class="ex"><b>Exercise 9.1</b> — Host has <code>react@18.3.1</code>, remote A was built with <code>react@^18.2.0</code>, remote B with <code>react@^18.0.0</code>, all singletons. Which React runs? Any warnings?
+<details><summary>Answer</summary><p>One copy: <b>18.3.1</b> (highest registered version, and it satisfies both <code>^18.2.0</code> and <code>^18.0.0</code>). No warnings.</p></details></div>
+
+<div class="ex"><b>Exercise 9.2</b> — Same setup, but remote B is built with <code>react@^19.0.0</code> and its React 19 is registered too. What happens and how do you fix it?
+<details><summary>Answer</summary><p>Singleton picks the highest: <b>19.x</b>. Now the host and remote A (which need ^18) run on React 19 → warning "Unsatisfied version", and possibly runtime breaks. Fixes: (1) align all MFEs on one React major — the normal answer, with a platform-wide upgrade plan; (2) if B must stay on 19 alone for a while, give B its own <code>shareScope</code> and expose a <b>mount function</b> so it renders with its own React into a DOM node, never sharing components with the host.</p></details></div>
+
+<div class="ex"><b>Exercise 9.3</b> — Write the <code>remotes.d.ts</code> declaration for <code>catalog/mount</code> from 9.3.
+<details><summary>Answer</summary>
+<script type="text/plain">
+// shell/src/remotes.d.ts
+declare module 'catalog/mount' {
+  export type CatalogProps = { basePath: string; onAddToCart(sku: string): void };
+  export function mount(
+    el: HTMLElement,
+    props: CatalogProps
+  ): { update(p: CatalogProps): void; unmount(): void };
+}
+</script></details></div>
+
+<h2 id="m10">10. Module Federation 2.0, Vite and Rspack</h2>
+<p>Module Federation 2.0 (package <code>@module-federation/enhanced</code>, site <code>module-federation.io</code>) is the current standard. It adds:</p>
+<ul>
+<li><b>Manifest</b> (<code>mf-manifest.json</code>) with exposed modules, shared deps and asset lists — enables preloading and tooling.</li>
+<li><b>Runtime API</b> usable without the bundler config: register remotes and load modules at runtime.</li>
+<li><b>Runtime plugins</b>: hooks for retries, error fallbacks, custom loading, logging.</li>
+<li><b>Type generation</b> (<code>dts</code>), <b>Chrome DevTools</b> extension to switch remotes to local versions.</li>
+<li>Same API for webpack, <b>Rspack</b> (fast Rust bundler, webpack-compatible), Rsbuild, Modern.js and <b>Vite</b> (<code>@module-federation/vite</code>).</li>
+</ul>
+<div class="box"><b>Versions move fast</b>The APIs below match the docs at the time of writing. Before a real project, read the current docs at module-federation.io — names like <code>init</code> vs <code>createInstance</code> have changed between minor versions.</div>
+
+<h3>10.1 Rspack / webpack config with the enhanced plugin</h3>
+<script type="text/plain" data-file="catalog/rspack.config.js (or webpack.config.js)">
+const { ModuleFederationPlugin } = require('@module-federation/enhanced/rspack');
+// for webpack: require('@module-federation/enhanced/webpack')
+
+module.exports = {
+  // ...
+  output: { publicPath: 'auto', uniqueName: 'catalog' },
+  plugins: [
+    new ModuleFederationPlugin({
+      name: 'catalog',
+      exposes: { './mount': './src/mount.tsx' },
+      manifest: true,                         // emits mf-manifest.json
+      dts: true,                              // generates types for consumers
+      shared: {
+        react: { singleton: true, requiredVersion: '^18.3.0' },
+        'react-dom': { singleton: true, requiredVersion: '^18.3.0' },
+      },
+    }),
+  ],
+};
+</script>
+
+<h3>10.2 Vite</h3>
+<script type="text/plain" data-file="catalog/vite.config.ts">
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { federation } from '@module-federation/vite';
+
+export default defineConfig({
+  server: { port: 3001, origin: 'http://localhost:3001' },
+  build: { target: 'esnext' },               // MF needs top-level await
+  plugins: [
+    react(),
+    federation({
+      name: 'catalog',
+      filename: 'remoteEntry.js',
+      manifest: true,
+      exposes: { './mount': './src/mount.tsx' },
+      shared: { react: { singleton: true }, 'react-dom': { singleton: true } },
+    }),
+  ],
+});
+</script>
+<p>Because MF 2.0 uses one protocol, a Vite host can load an Rspack remote and vice versa.</p>
+
+<h3>10.3 Runtime API: dynamic remotes the modern way</h3>
+<script type="text/plain" data-file="shell/src/federation.ts">
+import { createInstance } from '@module-federation/enhanced/runtime';
+import React from 'react';
+import ReactDOM from 'react-dom';
+
+type Manifest = Record<string, string>;      // { catalog: 'https://cdn/.../mf-manifest.json' }
+
+let mf: ReturnType<typeof createInstance>;
+
+export async function initFederation() {
+  const manifest: Manifest = await fetch('/mfe-manifest.json', { cache: 'no-store' }).then((r) => r.json());
+  mf = createInstance({
+    name: 'shell',
+    remotes: Object.entries(manifest).map(([name, entry]) => ({ name, entry })),
+    shared: {
+      react: { version: React.version, scope: 'default', lib: () => React, shareConfig: { singleton: true, requiredVersion: '^18.3.0' } },
+      'react-dom': { version: React.version, scope: 'default', lib: () => ReactDOM, shareConfig: { singleton: true, requiredVersion: '^18.3.0' } },
+    },
+  });
+}
+
+export function loadMfe<T>(id: string) {
+  return mf.loadRemote<T>(id);               // e.g. loadMfe<{ mount: MountFn }>('catalog/mount')
+}
+</script>
+
+<h3>10.4 Runtime plugin: retry + fallback</h3>
+<script type="text/plain" data-file="shell/src/mf-fallback-plugin.ts">
+import type { ModuleFederationRuntimePlugin } from '@module-federation/enhanced/runtime';
+
+export const fallbackPlugin = (): ModuleFederationRuntimePlugin => ({
+  name: 'fallback-plugin',
+  // called when loading a remote module fails: return a replacement module
+  errorLoadRemote({ id, error }) {
+    console.error('[mf] failed to load', id, error);
+    return {
+      mount(el: HTMLElement) {
+        el.innerHTML = '<p role="alert">This section is temporarily unavailable.</p>';
+        return { update() {}, unmount() { el.innerHTML = ''; } };
+      },
+    };
+  },
+});
+// createInstance({ ..., plugins: [fallbackPlugin()] })
+</script>
+<p>There is also an official retry plugin (<code>@module-federation/retry-plugin</code>) for transient network errors.</p>
+
+<div class="ex"><b>Exercise 10.1</b> — Your team wants to point the production shell at a developer's local catalog build to debug a bug. How can MF 2.0 help without deploying anything?
+<details><summary>Answer</summary><p>Use the Module Federation Chrome DevTools extension, which overrides a remote's entry URL in your browser only (e.g. <code>catalog → http://localhost:3001/mf-manifest.json</code>). Your own runtime alternative: let the shell read an override from <code>localStorage</code> (e.g. <code>mf-override:catalog</code>) — but only accept it for allow-listed hosts like <code>localhost</code>, otherwise it's an XSS vector (module 23).</p></details></div>
+
+<div class="ex"><b>Exercise 10.2</b> — Why is the manifest fetched with <code>cache: 'no-store'</code> while remote chunks can be cached for a year?
+<details><summary>Answer</summary><p>The manifest is the <b>pointer</b> that changes on every deploy or rollback, so it must always be fresh (or cached very briefly). The files it points to live at <b>versioned, immutable</b> URLs (<code>/catalog/1.8.2/...</code>, hashed chunk names) which never change content, so <code>Cache-Control: public, max-age=31536000, immutable</code> is safe.</p></details></div>
+
+<h2 id="m11">11. single-spa and import maps</h2>
+<p><b>single-spa</b> is a router + lifecycle manager for microfrontends. It decides <b>which apps are active</b> for the current URL and calls their <code>bootstrap → mount → unmount</code> functions. It does not load code itself; it is usually paired with <b>import maps</b> (SystemJS or native) or Module Federation.</p>
+
+<h3>11.1 Import maps</h3>
+<p>An import map tells the browser where a bare module name lives. It is a <b>runtime manifest built into the platform</b>:</p>
+<script type="text/plain" data-file="index.html">
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "@shop/catalog": "https://cdn.example.com/catalog/1.8.2/catalog.js",
+    "@shop/cart": "https://cdn.example.com/cart/3.1.0/cart.js"
+  }
+}
+<\/script>
+<script type="module">
+  const { mount } = await import('@shop/catalog');   // resolved via the map
+  mount(document.getElementById('app'), {});
+<\/script>
+</script>
+<p>Every MFE that imports <code>react</code> gets the <b>same URL</b>, so the browser loads it once — dependency sharing through the platform. To deploy a new catalog version you only change the import map (generated on the server per environment). SystemJS provides the same idea for older browsers or non-ESM builds.</p>
+
+<h3>11.2 single-spa root config</h3>
+<script type="text/plain" data-file="root-config/src/index.ts">
+import { registerApplication, start } from 'single-spa';
+
+registerApplication({
+  name: '@shop/navbar',
+  app: () => import('@shop/navbar'),       // via import map (System.import with SystemJS)
+  activeWhen: () => true,                  // always on
+});
+
+registerApplication({
+  name: '@shop/catalog',
+  app: () => import('@shop/catalog'),
+  activeWhen: ['/products'],               // prefix match: /products, /products/42
+  customProps: { apiBase: '/api' },
+});
+
+registerApplication({
+  name: '@shop/checkout',
+  app: () => import('@shop/checkout'),
+  activeWhen: (location) => location.pathname.startsWith('/checkout'),
+});
+
+start({ urlRerouteOnly: true });
+</script>
+
+<h3>11.3 A single-spa application (React)</h3>
+<script type="text/plain" data-file="catalog/src/shop-catalog.tsx">
+import React from 'react';
+import ReactDOMClient from 'react-dom/client';
+import singleSpaReact from 'single-spa-react';
+import { Root } from './Root';
+
+const lifecycles = singleSpaReact({
+  React,
+  ReactDOMClient,
+  rootComponent: Root,                     // receives customProps + name, singleSpa, mountParcel
+  errorBoundary(err) {
+    return <p>Catalog crashed: {String(err)}</p>;
+  },
+  domElementGetter: () => document.getElementById('main-content')!,
+});
+
+export const { bootstrap, mount, unmount } = lifecycles;
+</script>
+<h3>11.4 Lifecycle order</h3>
+<div class="diagram">URL changes to /products
+  ├─ apps that should be inactive → unmount()
+  ├─ catalog not loaded yet        → app() loads code (once)
+  ├─ first time                    → bootstrap()   (once)
+  └─ mount()                       → render into DOM
+URL leaves /products               → unmount()     (must clean up listeners, timers, DOM)</div>
+<p><b>Parcels</b> are single-spa's way to mount a component of one app inside another (horizontal composition) with the same lifecycle contract.</p>
+<p><b>Layout engine</b> (<code>single-spa-layout</code>) lets you declare the page layout and routes in HTML, including server rendering.</p>
+
+<h3>11.5 single-spa vs Module Federation</h3>
+<table>
+<tr><th></th><th>single-spa</th><th>Module Federation</th></tr>
+<tr><td>Main job</td><td>Lifecycle + which app is active</td><td>Loading code + sharing dependencies</td></tr>
+<tr><td>Mixed frameworks</td><td>Excellent (adapters for React, Vue, Angular, Svelte)</td><td>Possible via mount functions</td></tr>
+<tr><td>Code sharing</td><td>Via import maps / SystemJS</td><td>Built-in, version negotiation</td></tr>
+<tr><td>Together?</td><td colspan="2">Yes. A common setup: single-spa for lifecycles, MF to load apps and share React.</td></tr>
+</table>
+
+<div class="ex"><b>Exercise 11.1</b> — A catalog app registers a <code>window.addEventListener('scroll', ...)</code> in mount but never removes it. What happens after the user goes /products → /checkout → /products 10 times?
+<details><summary>Answer</summary><p>Each mount adds another listener; unmount removes the DOM but not the listeners. After 10 visits, 10 listeners run on every scroll, each holding references to old, unmounted components (memory leak, duplicate work, maybe errors from setting state on unmounted trees). In MFE architectures this is a top bug source because apps mount/unmount many times in one page session. Fix: remove listeners in <code>unmount</code> (or in React <code>useEffect</code> cleanup).</p></details></div>
+
+<div class="ex"><b>Exercise 11.2</b> — Write the import map an environment server would produce to roll back <code>@shop/cart</code> from 3.1.0 to 3.0.4.
+<details><summary>Answer</summary>
+<script type="text/plain">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "@shop/catalog": "https://cdn.example.com/catalog/1.8.2/catalog.js",
+    "@shop/cart": "https://cdn.example.com/cart/3.0.4/cart.js"
+  }
+}
+</script><p>Only one line changes. Old versions must stay on the CDN (never delete deployed versions immediately) so rollback is instant.</p></details></div>
+
+<h2 id="m12">12. Next.js and microfrontends: Multi-Zones</h2>
+<p>For Next.js apps (especially App Router), the officially supported approach is <b>Multi-Zones</b>: several independent Next.js apps, each owning a set of URL paths, served under <b>one domain</b>. It is vertical, server-side composition.</p>
+<div class="diagram">                   shop.example.com
+                         │
+   ┌──── main app (zone "home") rewrites ────┐
+   │  /            → main app itself          │
+   │  /blog/*      → blog app  (blog team)    │
+   │  /account/*   → account app (identity)   │
+   └──────────────────────────────────────────┘</div>
+<script type="text/plain" data-file="blog-app/next.config.js">
+/** @type {import('next').NextConfig} */
+module.exports = {
+  basePath: '/blog',                 // all routes live under /blog
+  // or, to keep page URLs free and only prefix assets:
+  // assetPrefix: '/blog-static',
+};
+</script>
+<script type="text/plain" data-file="main-app/next.config.js">
+const BLOG_URL = process.env.BLOG_URL; // e.g. https://blog-zone.internal
+
+/** @type {import('next').NextConfig} */
+module.exports = {
+  async rewrites() {
+    return [
+      { source: '/blog', destination: `${BLOG_URL}/blog` },
+      { source: '/blog/:path+', destination: `${BLOG_URL}/blog/:path+` },
+      // if the blog zone uses assetPrefix: '/blog-static':
+      // { source: '/blog-static/:path+', destination: `${BLOG_URL}/blog-static/:path+` },
+    ];
+  },
+};
+</script>
+<h3>Rules for Multi-Zones</h3>
+<ul>
+<li>Navigating <b>inside</b> a zone: <code>&lt;Link&gt;</code> (soft navigation). Navigating <b>between</b> zones: plain <code>&lt;a href&gt;</code> — it's a different app, so it's a full page load. Next.js can prefetch the other zone's HTML only within one app.</li>
+<li>Each zone has its own build, deploy and Next.js version.</li>
+<li>Shared header/footer: a shared <b>package</b> (each zone rebuilds to update) or a small client-side widget loaded at runtime.</li>
+<li>Auth: same domain means cookies are shared across zones (set <code>path=/</code>).</li>
+<li>Routing can also be done one level up (Nginx, Vercel/CDN rewrites, ingress) instead of the main app.</li>
+</ul>
+<div class="box warn"><b>Module Federation in Next.js</b>The <code>@module-federation/nextjs-mf</code> plugin supports the Pages Router only and its maintainers have announced it is being wound down; App Router is not supported. For Next.js, prefer Multi-Zones, and load small client-side widgets (Web Components or MF runtime in a <code>'use client'</code> component) where you really need horizontal composition.</div>
+
+<div class="ex"><b>Exercise 12.1</b> — In zone "home" a developer writes <code>&lt;Link href="/account/orders"&gt;</code>, and the account zone is separate. What goes wrong?
+<details><summary>Answer</summary><p><code>Link</code> tries a client-side navigation inside the home app. The home app has no <code>/account/orders</code> page → it fetches route data that doesn't exist, ending in a 404 or a fallback to hard navigation with errors and a wasted prefetch. Use <code>&lt;a href="/account/orders"&gt;</code> for cross-zone links. A good practice: a small <code>ZoneLink</code> component that decides <code>Link</code> vs <code>a</code> from a list of paths owned by the current zone.</p></details></div>
+
+<div class="ex"><b>Exercise 12.2</b> — Write <code>ZoneLink</code>.
+<details><summary>Answer</summary>
+<script type="text/plain">
+import Link from 'next/link';
+import type { ComponentProps } from 'react';
+
+// paths this zone owns; everything else is another zone
+const OWN_PREFIXES = ['/', '/products', '/search'];
+
+function isOwn(href: string) {
+  const path = href.split(/[?#]/)[0];
+  return OWN_PREFIXES.some((p) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/')));
+}
+
+export function ZoneLink({ href, ...rest }: ComponentProps<'a'> & { href: string }) {
+  return isOwn(href) ? <Link href={href} {...rest} /> : <a href={href} {...rest} />;
+}
+</script></details></div>
+
+<!-- ============================== PART 3 ============================== -->
+
+<h2 id="m13">13. Communication between microfrontends</h2>
+<p>The golden rule: <b>communicate as little as possible, and through explicit contracts</b>. The more MFEs talk, the more they are coupled, and the less independent they are.</p>
+
+<h3>13.1 Channels, from most to least preferred</h3>
+<table>
+<tr><th>Channel</th><th>Example</th><th>When</th></tr>
+<tr><td><b>URL</b></td><td><code>/products?category=shoes</code></td><td>Any state that should survive reload or be shareable. The URL is the best contract: free, typed by convention, works across any composition.</td></tr>
+<tr><td><b>Props / attributes from the shell</b></td><td><code>mount(el, { userId, locale })</code></td><td>Parent → child data.</td></tr>
+<tr><td><b>Callbacks</b></td><td><code>onAddToCart(sku)</code></td><td>Child → parent, when the parent owns the reaction.</td></tr>
+<tr><td><b>Browser events</b> (CustomEvent / BroadcastChannel)</td><td><code>cart:add</code></td><td>Sibling ↔ sibling, fire-and-forget notifications.</td></tr>
+<tr><td><b>Backend</b></td><td>cart service API</td><td>The real source of truth. Each MFE reads its own data from its own API.</td></tr>
+<tr><td><b>Shared global store</b></td><td>one Redux store for all MFEs</td><td><b>Avoid.</b> Couples all MFEs to one state shape and one release.</td></tr>
+</table>
+
+<h3>13.2 A typed event bus (≈20 lines, no library)</h3>
+<script type="text/plain" data-file="packages/contracts/src/events.ts (versioned shared package)">
+// The contract: every cross-MFE event, its payload, and its owner.
+export type ShopEvents = {
+  'cart:item-added':   { sku: string; qty: number };          // owner: cart team
+  'cart:count-changed':{ count: number };                     // owner: cart team
+  'auth:logged-out':   undefined;                             // owner: platform team
+  'toast:show':        { kind: 'info' | 'error'; text: string };
+};
+
+export function emit<K extends keyof ShopEvents>(type: K, detail: ShopEvents[K]) {
+  window.dispatchEvent(new CustomEvent(type, { detail }));
+}
+
+export function on<K extends keyof ShopEvents>(type: K, handler: (detail: ShopEvents[K]) => void) {
+  const listener = (e: Event) => handler((e as CustomEvent<ShopEvents[K]>).detail);
+  window.addEventListener(type, listener);
+  return () => window.removeEventListener(type, listener);   // always return the cleanup
+}
+</script>
+<script type="text/plain" data-file="usage in two MFEs">
+// catalog MFE
+import { emit } from '@shop/contracts';
+<button onClick={() => emit('cart:item-added', { sku: 'A1', qty: 1 })}>Add</button>
+
+// header MFE (React)
+import { on } from '@shop/contracts';
+const [count, setCount] = useState(0);
+useEffect(() => on('cart:count-changed', ({ count }) => setCount(count)), []);
+</script>
+
+<h3>13.3 The "late subscriber" problem</h3>
+<p>Events are fire-and-forget. If the header loads <b>after</b> the cart emitted <code>cart:count-changed</code>, the header shows 0. Solutions:</p>
+<ul>
+<li>The subscriber fetches the current value on mount (from the cart API) and then listens for changes. <b>Best and simplest.</b></li>
+<li>Replay last value: the bus stores the last payload per event type and calls new subscribers immediately (a "behavior subject").</li>
+</ul>
+
+<h3>13.4 Contract rules</h3>
+<ul>
+<li>Events are <b>past tense facts</b> (<code>cart:item-added</code>), not commands to someone (<code>header:update-badge</code>). The emitter must not know who listens.</li>
+<li>Namespace by owning domain: <code>cart:*</code> events are only emitted by the cart team.</li>
+<li>Payloads are small and serializable (ids, not whole objects). Listeners fetch details themselves.</li>
+<li>Changes are <b>additive</b>: add fields, never remove or rename without a deprecation period (new event name <code>cart:item-added.v2</code>).</li>
+</ul>
+
+<div class="ex"><b>Exercise 13.1</b> — Extend the bus with replay of the last value (opt-in per subscription).
+<details><summary>Answer</summary>
+<script type="text/plain">
+const last = new Map<keyof ShopEvents, unknown>();
+
+export function emit<K extends keyof ShopEvents>(type: K, detail: ShopEvents[K]) {
+  last.set(type, detail);
+  window.dispatchEvent(new CustomEvent(type, { detail }));
+}
+
+export function on<K extends keyof ShopEvents>(
+  type: K,
+  handler: (d: ShopEvents[K]) => void,
+  { replay = false } = {}
+) {
+  if (replay && last.has(type)) handler(last.get(type) as ShopEvents[K]);
+  const listener = (e: Event) => handler((e as CustomEvent<ShopEvents[K]>).detail);
+  window.addEventListener(type, listener);
+  return () => window.removeEventListener(type, listener);
+}
+</script>
+<p>Catch: <code>last</code> is module state. If two MFEs bundle their <b>own copy</b> of <code>@shop/contracts</code>, each has its own <code>last</code> map and replay breaks. Either share the package as an MF <b>singleton</b>, or store the map on a global like <code>window.__shopBus ??= new Map()</code>.</p></details></div>
+
+<div class="ex"><b>Exercise 13.2</b> — The catalog team wants the header to "close the search dropdown" when a product is clicked: they plan to emit <code>header:close-search</code>. Review this.
+<details><summary>Answer</summary><p>It's a <b>command</b> to another team's UI: catalog now depends on header internals, and every header change risks breaking it. Emit a fact owned by catalog: <code>catalog:product-selected { sku }</code>. The header team decides to close its dropdown on that event (or on route change, which is usually enough — the URL changes when a product is opened).</p></details></div>
+
+<div class="ex"><b>Exercise 13.3</b> — Sync the "logged out" state across browser tabs. Which API?
+<details><summary>Answer</summary>
+<script type="text/plain">
+const ch = new BroadcastChannel('shop-auth');
+// on logout in any tab:
+ch.postMessage({ type: 'logged-out' });
+// every tab:
+ch.onmessage = (e) => { if (e.data.type === 'logged-out') location.assign('/login'); };
+</script><p><code>CustomEvent</code> on <code>window</code> only reaches the same tab; <code>BroadcastChannel</code> reaches all same-origin tabs. (The <code>storage</code> event is an older alternative.)</p></details></div>
+
+<h2 id="m14">14. Routing</h2>
+<h3>14.1 Two-level routing</h3>
+<p>The proven pattern: the <b>shell owns the first URL segment</b> (which MFE), the <b>MFE owns everything below</b> it.</p>
+<div class="diagram">/products/shoes/42
+ └─┬────┘└───┬────┘
+ shell     catalog MFE's own router (basename = /products)</div>
+<script type="text/plain" data-file="shell/src/App.tsx (react-router)">
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Header />
+      <Routes>
+        <Route path="/products/*" element={<RemoteApp load={loadCatalog} props={{ basePath: '/products' }} />} />
+        <Route path="/checkout/*" element={<RemoteApp load={loadCheckout} props={{ basePath: '/checkout' }} />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+</script>
+
+<h3>14.2 One history, many routers</h3>
+<p>If shell and MFE each create a <code>BrowserRouter</code>, both listen to the same <code>window.history</code>. That works if each reads only its part of the URL, but there is a classic trap: React Router (and most routers) only re-render on <b>their own</b> navigations or <code>popstate</code>. When the MFE calls <code>history.pushState</code> through its router, the shell's router does not notice. Options:</p>
+<ol>
+<li><b>Shared router as singleton:</b> MFE exports routes/components and renders inside the shell's router (needs the same router version, shared via MF). Tightest coupling.</li>
+<li><b>Memory router + sync:</b> MFE uses its own router and notifies the shell (<code>onNavigate(path)</code>); shell notifies the MFE on shell navigations. Most independent; the standard pattern in MF examples.</li>
+<li><b>Each MFE uses <code>BrowserRouter basename</code></b>, and cross-MFE navigation goes through a shell-provided <code>navigate()</code> function or a full <code>&lt;a href&gt;</code>.</li>
+</ol>
+<script type="text/plain" data-file="catalog/src/mount.tsx — option 3, simple and robust">
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { routes } from './routes';
+
+export function mount(el: HTMLElement, { basePath, navigate }: { basePath: string; navigate(to: string): void }) {
+  const router = createBrowserRouter(routes, { basename: basePath });
+  const root = createRoot(el);
+  // cross-MFE links call navigate('/checkout'), which the shell owns
+  root.render(<NavContext.Provider value={navigate}><RouterProvider router={router} /></NavContext.Provider>);
+  return { update() {}, unmount() { root.unmount(); router.dispose(); } };
+}
+</script>
+
+<div class="ex"><b>Exercise 14.1</b> — Inside the catalog MFE, a developer hard-codes <code>&lt;Link to="/products/42"&gt;</code> while the router has <code>basename="/products"</code>. What URL results?
+<details><summary>Answer</summary><p><code>/products/products/42</code>. With a basename, links inside the MFE are relative to it: write <code>to="/42"</code>. This is why MFEs must never hard-code their own mount path — the shell decides it (<code>basePath</code> prop), so the shell can move the MFE to <code>/shop</code> without touching MFE code.</p></details></div>
+
+<div class="ex"><b>Exercise 14.2</b> — Who should render the 404 page for <code>/products/does-not-exist</code>, and who for <code>/whatever</code>?
+<details><summary>Answer</summary><p><code>/whatever</code>: the <b>shell</b> (no MFE owns it). <code>/products/does-not-exist</code>: the <b>catalog MFE</b> (it owns everything below <code>/products</code>), ideally using a shared <code>NotFound</code> component from the design system so it looks the same.</p></details></div>
+
+<h2 id="m15">15. Shared dependencies</h2>
+<h3>15.1 What to share</h3>
+<table>
+<tr><th>Share (singleton)</th><th>Share (non-singleton) or don't care</th><th>Don't share</th></tr>
+<tr><td>react, react-dom, router, state libs whose context crosses MFEs, design system (if it uses React context/theme), i18n instance</td><td>lodash, date-fns, axios — duplicates only cost bytes</td><td>Your app's internal modules, large libs only one MFE uses</td></tr>
+</table>
+
+<h3>15.2 Version policy</h3>
+<ul>
+<li>A <b>platform team</b> owns a "platform contract": React major, router major, design-system major. Publish it as a document and as <code>requiredVersion</code> ranges.</li>
+<li>Upgrade majors in a <b>coordinated window</b>: shell first must be compatible with both (if possible), then MFEs move, then old support is removed.</li>
+<li>Automate: a CI check in each MFE that fails if its <code>react</code> range doesn't match the platform range (Renovate/Dependabot to keep them aligned).</li>
+</ul>
+
+<h3>15.3 Shared code: library vs MFE</h3>
+<p>A design system, an API SDK, a logger — these are <b>libraries</b> (versioned packages, build-time). An MFE is a <b>deployable UI part with an owner and a route or slot</b>. Don't turn libraries into runtime remotes "to deploy faster": a broken runtime-shared button breaks every MFE at once, with no build-time check. If you do share the design system at runtime (for consistency), treat it with strict semver and canary deploys.</p>
+
+<div class="ex"><b>Exercise 15.1</b> — Two MFEs use <code>@tanstack/react-query</code>, not shared. The shell wraps everything in a <code>QueryClientProvider</code>. The catalog MFE's <code>useQuery</code> throws "No QueryClient set". Why?
+<details><summary>Answer</summary><p>React context is matched by the <b>context object identity</b>. The catalog bundles its own copy of react-query, so its <code>useQuery</code> looks for its own context object, which the shell's provider (from another copy) never set. Fix: share react-query as a singleton, or (more independent) let each MFE create its own <code>QueryClientProvider</code> inside its mount. The second is usually better: caches stay private to each MFE.</p></details></div>
+
+<div class="ex"><b>Exercise 15.2</b> — The bundle analyzer shows 3 copies of <code>date-fns</code> (one per MFE), 20 KB each. Fix it?
+<details><summary>Answer</summary><p>Maybe not. 60 KB across MFEs loaded on <b>different routes</b> is often never on the page at the same time, and each MFE only loads its own copy when active. Sharing would add coupling (version negotiation) for a small gain. Share it only if several of those MFEs are on the same page and the measured cost matters. Measure first.</p></details></div>
+
+<h2 id="m16">16. Styling and design system</h2>
+<h3>16.1 CSS isolation strategies</h3>
+<table>
+<tr><th>Strategy</th><th>How</th><th>Notes</th></tr>
+<tr><td>CSS Modules</td><td><code>styles.button</code> → <code>catalog_button__x7a</code></td><td>Set a unique prefix per MFE (<code>localIdentName: 'catalog_[local]__[hash:base64:5]'</code>).</td></tr>
+<tr><td>CSS-in-JS</td><td>styled-components / Emotion</td><td>Set a different class prefix per MFE, or share the lib as singleton to avoid duplicate style tags.</td></tr>
+<tr><td>Tailwind with prefix</td><td>v3: <code>prefix: 'cat-'</code> → <code>cat-flex</code>; v4: <code>@import "tailwindcss" prefix(cat);</code> → <code>cat:flex</code></td><td>Also disable Preflight in remotes (only the shell resets base styles).</td></tr>
+<tr><td>Shadow DOM</td><td>Web Component with shadow root</td><td>Strongest isolation; portals/modals need care.</td></tr>
+<tr><td>Naming convention</td><td>BEM with team prefix: <code>.cart-summary__total</code></td><td>Works everywhere; relies on discipline + Stylelint rule.</td></tr>
+</table>
+<div class="box bad"><b>Never in an MFE</b>Global selectors (<code>body</code>, <code>h1</code>, <code>*</code>, <code>.container</code>), CSS resets, <code>!important</code> wars. The shell owns global styles. A remote's global CSS stays on the page even after the remote unmounts and breaks other MFEs.</div>
+
+<h3>16.2 Design tokens via CSS custom properties</h3>
+<script type="text/plain" data-file="shell/global.css (owned by the shell)">
+:root {
+  --color-primary: #2563eb;
+  --color-text: #0f172a;
+  --radius-md: 8px;
+  --space-2: 8px;
+  --font-sans: Inter, system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --color-primary: #60a5fa;
+  --color-text: #e2e8f0;
+}
+</script>
+<script type="text/plain" data-file="any MFE (CSS module)">
+.addButton {
+  background: var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  font-family: var(--font-sans);
+}
+</script>
+<p>Tokens cross every boundary, including Shadow DOM, so theming (dark mode, white-label brands) works with zero JS coordination.</p>
+
+<h3>16.3 Design system governance</h3>
+<ul>
+<li>Design system = versioned package with components + tokens, owned by one team.</li>
+<li>Tokens at runtime (CSS variables from the shell) so brand changes apply instantly; components at build time (npm) so each MFE upgrades safely.</li>
+<li>Visual regression tests (Storybook + Chromatic/Playwright screenshots) on the design system.</li>
+</ul>
+
+<div class="ex"><b>Exercise 16.1</b> — After visiting the checkout MFE, all buttons in the catalog become green. What happened and how do you prevent it?
+<details><summary>Answer</summary><p>The checkout MFE injected global CSS (e.g. <code>button { background: green }</code> or an unprefixed Tailwind/Bootstrap build). Styles stay in <code>&lt;head&gt;</code> after unmount. Prevent: scoped styles only (CSS Modules / prefixes / Shadow DOM), Stylelint rule banning element and global selectors in remotes, and an E2E check that visits checkout → catalog and screenshots a catalog button.</p></details></div>
+
+<h2 id="m17">17. Auth and cross-cutting concerns</h2>
+<h3>17.1 Who owns what</h3>
+<table>
+<tr><th>Concern</th><th>Owner</th><th>How MFEs use it</th></tr>
+<tr><td>Login, token refresh, logout</td><td>Shell / platform</td><td>Shell passes <code>getToken()</code> (a function, never a stored copy) or relies on HttpOnly cookies</td></tr>
+<tr><td>Current user, permissions</td><td>Shell</td><td>Passed as props; MFEs re-check on their APIs (the backend enforces)</td></tr>
+<tr><td>Locale, currency, theme</td><td>Shell</td><td>Props + CSS variables + <code>lang</code> attribute</td></tr>
+<tr><td>Analytics, error tracking</td><td>Platform SDK</td><td>Shared lightweight package; each event tagged with MFE name + version</td></tr>
+<tr><td>Feature flags</td><td>Platform</td><td>Shell evaluates and passes, or each MFE uses the same flag SDK</td></tr>
+</table>
+
+<h3>17.2 Token handling</h3>
+<script type="text/plain" data-file="shell passes a token getter, not a token">
+type PlatformApi = {
+  getToken(): Promise<string>;            // always fresh; shell handles refresh
+  user: { id: string; roles: string[] };
+  locale: string;
+  navigate(to: string): void;
+};
+
+mount(el, { ...props, platform });
+
+// inside an MFE
+const res = await fetch('/api/catalog/products', {
+  headers: { Authorization: `Bearer ${await platform.getToken()}` },
+});
+</script>
+<div class="box tip"><b>Best option when possible</b>Put all MFEs and APIs under <b>one domain</b> (via reverse proxy) and use <b>HttpOnly, Secure, SameSite cookies</b>. Then no MFE ever touches a token, XSS cannot steal it, and auth "just works" across zones.</div>
+
+<div class="ex"><b>Exercise 17.1</b> — The account MFE stores the access token in <code>localStorage</code> so the other MFEs can read it. Review.
+<details><summary>Answer</summary><p>Two problems. Security: any script on the page (from any MFE, any third-party dependency, any XSS) can read <code>localStorage</code> — with many teams' code on one page, the XSS surface is large. Ownership: auth is a platform concern, not the account team's; when the account MFE is not loaded, nobody refreshes the token. Move auth into the shell, prefer HttpOnly cookies, otherwise keep the token in shell memory and expose <code>getToken()</code>.</p></details></div>
+
+<h2 id="m18">18. Resilience and error handling</h2>
+<p>In a monolith, a missing module fails the build. In MFEs, it fails <b>in the user's browser</b>. Design for failure:</p>
+<ul>
+<li>Every remote is wrapped in an <b>error boundary</b> with a meaningful fallback.</li>
+<li>Remote loading has a <b>timeout</b> and a <b>retry</b> for network errors.</li>
+<li>Critical paths (checkout) have a <b>degraded mode</b> (e.g. link to a static page).</li>
+<li>The shell must render even if <b>all</b> remotes fail.</li>
+</ul>
+<script type="text/plain" data-file="shell/src/SafeRemote.tsx">
+import { Component, Suspense, lazy, type ReactNode } from 'react';
+
+class Boundary extends Component<{ name: string; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: unknown) {
+    reportError({ mfe: this.props.name, error });   // your monitoring
+  }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number) {
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+}
+
+async function retry<T>(fn: () => Promise<T>, times = 2): Promise<T> {
+  try { return await fn(); }
+  catch (e) { if (times <= 0) throw e; await new Promise((r) => setTimeout(r, 500)); return retry(fn, times - 1); }
+}
+
+export function remote<P>(name: string, load: () => Promise<{ default: React.ComponentType<P> }>) {
+  const Lazy = lazy(() => retry(() => withTimeout(load(), 8000)));
+  return function SafeRemote(props: P & { fallback?: ReactNode }) {
+    const fallback = props.fallback ?? <p role="alert">{name} is unavailable right now.</p>;
+    return (
+      <Boundary name={name} fallback={fallback}>
+        <Suspense fallback={<Skeleton />}>
+          <Lazy {...props} />
+        </Suspense>
+      </Boundary>
+    );
+  };
+}
+
+// const Reviews = remote('reviews', () => import('reviews/List'));
+// <Reviews productId="42" />
+</script>
+<div class="box warn"><b>Retry caveat</b>With webpack MF, a failed remote script can stay cached in the runtime as "failed". Plain re-calling <code>import()</code> may not re-fetch. The MF 2.0 retry plugin handles this correctly; prefer it over hand-made retry for remote entries.</div>
+
+<div class="ex"><b>Exercise 18.1</b> — Classify each remote on a product page as "page fails without it" or "page degrades": header, product details, price, reviews, recommendations, mini-cart.
+<details><summary>Answer</summary><p><b>Critical:</b> product details and price (the page is useless without them) — so they should not be a fragile runtime remote at all: render them in the page owner's own MFE or server-side. <b>Degrade:</b> reviews, recommendations (hide), mini-cart (show a plain "Cart" link), header (shell shows a minimal static header with logo + links). Design rule: what a page cannot live without belongs to the page owner.</p></details></div>
+
+<!-- ============================== PART 4 ============================== -->
+
+<h2 id="m19">19. Performance</h2>
+<h3>19.1 Where MFE performance dies</h3>
+<ul>
+<li><b>Duplicate frameworks</b>: three copies of React = +130 KB gzip. Fix: singletons.</li>
+<li><b>Request waterfalls</b>: shell JS → manifest → remoteEntry → remote chunk → remote's data. Five sequential round trips before anything shows.</li>
+<li><b>Too many small MFEs</b> on one page, each with its own runtime and CSS.</li>
+<li>No server rendering → blank page until all JS runs.</li>
+</ul>
+<h3>19.2 Fixes</h3>
+<ul>
+<li><b>Inline the manifest</b> in the HTML (server writes it into a <code>&lt;script type="application/json"&gt;</code>) to remove one round trip.</li>
+<li><b>Preload</b> remote entries for the current route: <code>&lt;link rel="modulepreload"&gt;</code> / <code>&lt;link rel="preload" as="script"&gt;</code>; MF 2.0 has <code>preloadRemote()</code>.</li>
+<li><b>Prefetch</b> likely next MFEs on idle or on link hover.</li>
+<li><b>Start data fetching in parallel</b> with code loading (the shell can start the catalog's first API call, or the MFE exposes a <code>loader</code>).</li>
+<li><b>Performance budgets per MFE</b> in CI (e.g. size-limit: catalog ≤ 120 KB gzip). Each team owns its number.</li>
+<li>Measure real users: Core Web Vitals (LCP, INP, CLS) segmented by route = by MFE.</li>
+<li>Reserve space for remotes (skeleton with fixed height) to avoid <b>CLS</b> when they arrive.</li>
+</ul>
+<script type="text/plain" data-file="prefetch a remote on hover">
+import { preloadRemote } from '@module-federation/enhanced/runtime';
+
+<a href="/checkout" onMouseEnter={() => preloadRemote([{ nameOrAlias: 'checkout', exposes: ['./mount'] }])}>
+  Checkout
+</a>
+</script>
+
+<div class="ex"><b>Exercise 19.1</b> — Draw the request waterfall for a shell that fetches <code>/mfe-manifest.json</code>, then loads catalog's <code>mf-manifest.json</code>, then the exposed chunk, then calls <code>/api/products</code>. Propose two changes to cut it.
+<details><summary>Answer</summary>
+<div class="diagram">html ─► shell.js ─► mfe-manifest.json ─► catalog/mf-manifest.json ─► catalog chunk ─► /api/products ─► render
+         1           2                      3                          4                5</div>
+<p>(1) Inline <code>mfe-manifest.json</code> into the HTML and add <code>&lt;link rel="preload"&gt;</code> for the catalog entry of the current route → steps 2–3 overlap with step 1. (2) Start <code>/api/products</code> from the shell as soon as the route is known (or SSR it), parallel to loading the catalog chunk → step 5 overlaps step 4. Result: about 2 sequential steps instead of 5.</p></details></div>
+
+<h2 id="m20">20. Testing</h2>
+<h3>20.1 The MFE testing pyramid</h3>
+<table>
+<tr><th>Level</th><th>What</th><th>Owner</th><th>Tools</th></tr>
+<tr><td>Unit / component</td><td>Each MFE's components and logic</td><td>MFE team</td><td>Vitest/Jest + Testing Library</td></tr>
+<tr><td>Standalone MFE</td><td>The MFE running alone with a fake shell (mocked props, events)</td><td>MFE team</td><td>Playwright against the MFE's dev page</td></tr>
+<tr><td><b>Contract</b></td><td>The MFE still satisfies its contract: exposes <code>./mount</code>, accepts the props, emits events with the right payload</td><td>MFE team (provider) + shell (consumer)</td><td>Type checks from contracts package, small runtime tests</td></tr>
+<tr><td>Integration / E2E</td><td>A few critical user journeys across MFEs in a real environment</td><td>Platform + teams</td><td>Playwright on staging</td></tr>
+</table>
+<div class="box tip"><b>Keep E2E small</b>Cross-team E2E suites become slow and flaky and nobody owns failures. Test critical journeys only (browse → add to cart → pay). Push everything else down to contract and component tests.</div>
+
+<h3>20.2 Mocking a remote in the host's unit tests</h3>
+<script type="text/plain" data-file="shell/vitest.config.ts">
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    alias: {
+      'catalog/mount': new URL('./test/mocks/catalog-mount.ts', import.meta.url).pathname,
+    },
+  },
+});
+// Jest equivalent: moduleNameMapper: { '^catalog/(.*)$': '<rootDir>/test/mocks/catalog-$1.ts' }
+</script>
+<script type="text/plain" data-file="shell/test/mocks/catalog-mount.ts">
+export const mount = vi.fn((el: HTMLElement) => {
+  el.innerHTML = '<div data-testid="catalog-mock">catalog</div>';
+  return { update: vi.fn(), unmount: vi.fn() };
+});
+</script>
+
+<h3>20.3 A contract test on the provider side</h3>
+<script type="text/plain" data-file="catalog/src/mount.contract.test.ts">
+import { mount } from './mount';
+import type { CatalogProps } from '@shop/contracts';
+import { on } from '@shop/contracts';
+
+test('mount/update/unmount contract', async () => {
+  const el = document.createElement('div');
+  const props: CatalogProps = { basePath: '/products', onAddToCart: vi.fn() };
+
+  const app = mount(el, props);
+  await screen.findByText(/sneakers/i, undefined, { container: el } as any);
+
+  expect(typeof app.update).toBe('function');
+  app.unmount();
+  expect(el.innerHTML).toBe('');               // cleans up after itself
+});
+
+test('emits cart:item-added with the agreed payload', async () => {
+  const seen: unknown[] = [];
+  const off = on('cart:item-added', (d) => seen.push(d));
+  // ...mount and click "Add" on product A1
+  expect(seen).toEqual([{ sku: 'A1', qty: 1 }]);
+  off();
+});
+</script>
+
+<h3>20.4 E2E with Playwright, testing a fallback</h3>
+<script type="text/plain" data-file="e2e/resilience.spec.ts">
+import { test, expect } from '@playwright/test';
+
+test('product page survives a dead reviews MFE', async ({ page }) => {
+  await page.route('**/reviews/**', (route) => route.abort());   // simulate outage
+  await page.goto('/products/42');
+  await expect(page.getByRole('heading', { name: 'Sneakers' })).toBeVisible();
+  await expect(page.getByText('Reviews are unavailable')).toBeVisible();
+});
+</script>
+
+<div class="ex"><b>Exercise 20.1</b> — The cart team renamed the event payload from <code>{ sku }</code> to <code>{ productId }</code>. Unit tests pass in both MFEs, but production broke. Which test layer should have caught it and how?
+<details><summary>Answer</summary><p>The <b>contract</b> layer. If the event types live in a shared <code>@shop/contracts</code> package, renaming the field is a breaking change of that package (major version) and TypeScript fails in every consumer that upgrades. Add a CI rule: changes to contracts must be additive (add <code>productId</code>, keep <code>sku</code> for a deprecation period), checked by a contract test that asserts the old payload shape still validates.</p></details></div>
+
+<h2 id="m21">21. Deployment and versioning</h2>
+<h3>21.1 The deployment model</h3>
+<div class="diagram">catalog repo ──CI──► build ──► upload to CDN: /catalog/1.8.3/*  (immutable, never overwritten)
+                                   │
+                                   └─► update manifest:  catalog → /catalog/1.8.3/mf-manifest.json
+                                                  (per environment: dev / staging / prod)
+shell at runtime ──► reads manifest ──► loads the versions listed</div>
+<ul>
+<li><b>Immutable artifacts:</b> every build goes to a new versioned folder. Never overwrite <code>latest/</code>.</li>
+<li><b>Deploy = change a pointer</b> in the manifest. <b>Rollback = change it back</b> (seconds, no rebuild).</li>
+<li><b>Promotion:</b> the same artifact goes dev → staging → prod by updating each environment's manifest; never rebuild per environment. Environment config comes at runtime (from the shell or a <code>config.json</code>), not baked in at build time.</li>
+<li><b>Caching:</b> manifest → <code>no-cache</code> or short TTL; versioned files → <code>max-age=31536000, immutable</code>; <code>remoteEntry.js</code> without a version in the path → must be <code>no-cache</code>.</li>
+<li><b>CORS:</b> remote assets on a CDN origin need <code>Access-Control-Allow-Origin</code> for the shell's origin (for module scripts and fonts).</li>
+</ul>
+
+<h3>21.2 Safe release techniques</h3>
+<ul>
+<li><b>Canary:</b> the manifest service returns version 1.8.3 to 5% of users (by cookie / user id hash), 1.8.2 to the rest. Watch error rates, then ramp up.</li>
+<li><b>Feature flags</b> inside MFEs to decouple deploy from release.</li>
+<li><b>Preview environments:</b> per pull request, the MFE is deployed to <code>/catalog/pr-123/</code> and testers open the staging shell with an override (cookie or query param, allow-listed).</li>
+<li><b>Compatibility rule:</b> a new MFE version must work with the <b>currently deployed</b> shell and siblings — deploys happen in any order.</li>
+</ul>
+
+<h3>21.3 Example: a tiny manifest service with canary</h3>
+<script type="text/plain" data-file="manifest-service/handler.ts">
+type Release = { stable: string; canary?: { version: string; percent: number } };
+const releases: Record<string, Release> = {
+  catalog: { stable: '1.8.2', canary: { version: '1.8.3', percent: 5 } },
+  cart:    { stable: '3.1.0' },
+};
+
+function bucket(userKey: string) {            // stable 0..99 per user
+  let h = 0;
+  for (const c of userKey) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 100;
+}
+
+export function manifestFor(userKey: string) {
+  const out: Record<string, string> = {};
+  for (const [name, r] of Object.entries(releases)) {
+    const v = r.canary && bucket(name + userKey) < r.canary.percent ? r.canary.version : r.stable;
+    out[name] = `https://cdn.example.com/${name}/${v}/mf-manifest.json`;
+  }
+  return out;
+}
+</script>
+
+<div class="ex"><b>Exercise 21.1</b> — Catalog 1.9.0 needs a new prop <code>currency</code> that only shell 5.2 passes. Shell 5.1 is in prod. Describe a safe rollout order.
+<details><summary>Answer</summary><ol><li>Catalog 1.9.0 treats <code>currency</code> as <b>optional</b> with a default (e.g. from <code>platform.locale</code> or <code>'USD'</code>) → it works with shell 5.1. Deploy it.</li><li>Deploy shell 5.2, which passes <code>currency</code>.</li><li>Later, optionally make it required in the contract (major bump) once no shell without it remains.</li></ol><p>Rule: providers accept old input, consumers tolerate old providers. Order of deploys must never matter.</p></details></div>
+
+<div class="ex"><b>Exercise 21.2</b> — A bug in cart 3.1.0 is in production. What exact steps roll it back, and how long does it take?
+<details><summary>Answer</summary><p>Change the prod manifest entry <code>cart → /cart/3.0.4/...</code> (one config change or a "promote previous" button). Since the manifest is <code>no-cache</code> and 3.0.4's files are still on the CDN, new page loads get 3.0.4 within seconds. Users with the page already open keep 3.1.0 until they reload — optionally the shell polls the manifest and asks for a reload on critical rollbacks. No rebuild, no other team involved.</p></details></div>
+
+<h2 id="m22">22. Monorepo vs polyrepo</h2>
+<table>
+<tr><th></th><th>Monorepo (Nx, Turborepo, pnpm workspaces)</th><th>Polyrepo (one repo per MFE)</th></tr>
+<tr><td>Shared code</td><td>Easy: <code>packages/ui</code>, <code>packages/contracts</code> used directly</td><td>Published packages with versions</td></tr>
+<tr><td>Contract changes</td><td>Visible in one PR, type-checked across all apps</td><td>Need versioning + coordination</td></tr>
+<tr><td>Independence</td><td>Must be protected: separate deploy pipelines per app, "affected" builds only</td><td>Natural</td></tr>
+<tr><td>Risk</td><td>Accidental coupling (importing another app's internals)</td><td>Version drift, duplicated tooling</td></tr>
+</table>
+<p>Monorepo + independent deployment is the most common modern choice. Protect boundaries with Nx <code>@nx/enforce-module-boundaries</code> tags or ESLint rules so <code>apps/catalog</code> can never import from <code>apps/cart</code>.</p>
+<script type="text/plain" data-file="typical monorepo layout">
+apps/
+  shell/            # host
+  catalog/          # remote, own CI job & deploy
+  cart/
+  account/
+packages/
+  contracts/        # events + mount types (shared, versioned)
+  ui/               # design system
+  platform-sdk/     # analytics, logger, getToken types
+tooling/
+  mf-config/        # shared MF config helper (shared deps list = platform contract)
+</script>
+
+<div class="ex"><b>Exercise 22.1</b> — In a monorepo, a change to <code>packages/ui</code> triggers redeploy of all 4 apps. Is that a problem?
+<details><summary>Answer</summary><p>It's expected — all apps <b>use</b> the UI package at build time, so they get rebuilt and tested. Independence is kept if each app's deploy is still its own job and a failed catalog deploy doesn't block cart. If the redeploy storm is a real problem, make UI upgrades explicit (apps pin a version of <code>packages/ui</code> through workspace versions/changesets) so each team chooses when to take it.</p></details></div>
+
+<h2 id="m23">23. Security</h2>
+<ul>
+<li><b>Every remote runs with full page privileges.</b> Loading a remote = trusting its whole supply chain. Only load from origins you control.</li>
+<li><b>Content Security Policy:</b> <code>script-src 'self' https://cdn.example.com</code> — limits where code can come from. Remotes must not need <code>unsafe-eval</code>.</li>
+<li><b>Never take a remote URL from user input</b> (query string, localStorage) in production without an allow-list. Otherwise <code>?remote=https://evil.com/x.js</code> = XSS.</li>
+<li><b>Subresource Integrity</b> (<code>integrity="sha384-..."</code>) for static entries when possible; the manifest can carry hashes.</li>
+<li><b>Iframes</b> with <code>sandbox</code> for untrusted or third-party pieces.</li>
+<li><b>postMessage:</b> always check origin (module 5).</li>
+<li>Auth via HttpOnly cookies, tokens never in <code>localStorage</code> (module 17).</li>
+<li>Dependency scanning per MFE in CI (<code>npm audit</code>, Renovate, SCA tools).</li>
+</ul>
+<div class="ex"><b>Exercise 23.1</b> — Write a safe override check for the dev override from exercise 10.1.
+<details><summary>Answer</summary>
+<script type="text/plain">
+const ALLOWED_OVERRIDE_HOSTS = new Set(['localhost', '127.0.0.1']);
+
+function remoteUrl(name: string, fromManifest: string) {
+  if (import.meta.env.PROD && !location.hostname.startsWith('staging.')) return fromManifest;
+  const override = localStorage.getItem(`mf-override:${name}`);
+  if (!override) return fromManifest;
+  try {
+    const u = new URL(override);
+    return ALLOWED_OVERRIDE_HOSTS.has(u.hostname) ? u.href : fromManifest;
+  } catch {
+    return fromManifest;
+  }
+}
+</script><p>Overrides are disabled on production hosts, and even on staging only local hosts are accepted. Plus CSP blocks any other script origin as a second layer.</p></details></div>
+
+<h2 id="m24">24. Observability</h2>
+<ul>
+<li>Tag every error, log and metric with <b>mfe name + version</b> (from the manifest). Without it, a production error is "somewhere in the page".</li>
+<li>Error tracking (e.g. Sentry): one project per MFE or one project with tags; route errors to the owning team by tag.</li>
+<li>Track <b>remote load time and failure rate</b> per MFE (from the shell or the MF runtime plugin).</li>
+<li>Web Vitals per route and per MFE version — compare canary vs stable.</li>
+<li>Source maps uploaded per MFE version, so stack traces resolve.</li>
+</ul>
+<script type="text/plain" data-file="shell: measure remote loading">
+async function timedLoad<T>(name: string, version: string, load: () => Promise<T>) {
+  const start = performance.now();
+  try {
+    const mod = await load();
+    track('mfe_load', { name, version, ms: Math.round(performance.now() - start), ok: true });
+    return mod;
+  } catch (error) {
+    track('mfe_load', { name, version, ms: Math.round(performance.now() - start), ok: false });
+    throw error;
+  }
+}
+</script>
+
+<h2 id="m25">25. Migrating a monolith: the strangler fig</h2>
+<p>Never rewrite everything at once. Grow the new system around the old one until the old one can be removed.</p>
+<ol>
+<li><b>Put a router in front</b> (reverse proxy, CDN, or a new shell). At first it sends 100% of traffic to the legacy app.</li>
+<li><b>Pick one vertical slice</b> with low risk and clear boundaries (e.g. "account settings"). Build it as a new MFE / zone.</li>
+<li><b>Route that path</b> (<code>/account/*</code>) to the new app. Share login via cookies on the same domain.</li>
+<li>Repeat slice by slice. Where a new widget must appear inside a legacy page, embed it as a Web Component or iframe.</li>
+<li>When the legacy app owns nothing, delete it.</li>
+</ol>
+<div class="diagram">step 1:  proxy ──► legacy (everything)
+step 2:  proxy ──► /account/* → new account app
+               └─► everything else → legacy
+step N:  proxy ──► new apps only;  legacy deleted</div>
+<div class="ex"><b>Exercise 25.1</b> — A legacy AngularJS admin must move to React. The users page is used daily; the reports page rarely. Which goes first and how do users notice?
+<details><summary>Answer</summary><p>Start with a <b>low-risk</b> slice to prove the pipeline, auth, styling and deployment: often the rarely used reports page (low impact if bugs appear). Then move high-value pages like users. Users notice only a full page load when moving between old and new parts; keep the same header/visual style (shared tokens/CSS) so it feels like one app. Measure and fix the shared login early — it's always the hardest part.</p></details></div>
+
+<h2 id="m26">26. Anti-patterns (what pros recognize instantly)</h2>
+<table>
+<tr><th>Anti-pattern</th><th>Why bad</th><th>Instead</th></tr>
+<tr><td>Nano-frontends (one MFE per button/widget)</td><td>Overhead &gt; value; coupling everywhere</td><td>Domain-sized MFEs</td></tr>
+<tr><td>Shared global store across MFEs</td><td>Distributed monolith; all deploy together</td><td>URL, events, own APIs</td></tr>
+<tr><td>Lock-step releases ("deploy all MFEs together")</td><td>All costs, no benefits</td><td>Backward-compatible contracts</td></tr>
+<tr><td>Framework zoo</td><td>Bigger bundles, no shared expertise</td><td>One main framework; others only during migration</td></tr>
+<tr><td>MFE imports another MFE's internals</td><td>Hidden coupling; breaks on refactor</td><td>Only exposed modules / contracts</td></tr>
+<tr><td>Global CSS in remotes</td><td>Visual bugs in other teams' pages</td><td>Scoped styles + tokens</td></tr>
+<tr><td>Shell full of business logic</td><td>Shell becomes the new monolith and bottleneck</td><td>Thin shell: layout, routing, auth, loading</td></tr>
+<tr><td>No fallback for remote failure</td><td>White screen</td><td>Error boundaries + degraded modes</td></tr>
+<tr><td>Rebuilding per environment</td><td>What you tested isn't what you ship</td><td>Build once, configure at runtime</td></tr>
+</table>
+
+<!-- ============================== CAPSTONE ============================== -->
+
+<h2 id="capstone">Capstone project: "ShopLite" in 4 microfrontends</h2>
+<p>Build this on your own first. It covers everything in the course. Then compare with the reference solution.</p>
+<h3>Requirements</h3>
+<ol>
+<li><b>shell</b> (port 3000): layout, header with cart badge, routing (<code>/</code> → catalog, <code>/cart</code> → cart, <code>/account</code> → account), fake login (user in memory), loads remotes from <code>/mfe-manifest.json</code>.</li>
+<li><b>catalog</b> (3001): product list and product details (<code>/products/:id</code> inside its own router), "Add to cart".</li>
+<li><b>cart</b> (3002): exposes two things: the cart page (<code>./mount</code>) and the header badge (<code>./Badge</code>, horizontal). Stores cart in <code>localStorage</code> (as its "backend").</li>
+<li><b>account</b> (3003): shows the user from the shell's <code>platform</code> prop; logout emits an event.</li>
+<li>Typed events from <code>packages/contracts</code>.</li>
+<li>React shared as singleton; Tailwind or CSS Modules with prefixes; tokens as CSS variables.</li>
+<li>Each remote wrapped in a boundary with a fallback; kill the cart server and the shell still works.</li>
+<li>One Playwright test: add product → badge shows 1 → cart page lists it.</li>
+</ol>
+
+<details><summary>Reference solution (architecture + key files)</summary>
+<h4>Structure (pnpm workspace)</h4>
+<script type="text/plain">
+shoplite/
+  pnpm-workspace.yaml        # packages: ['apps/*', 'packages/*']
+  apps/shell  apps/catalog  apps/cart  apps/account   # each: Rsbuild/Vite + MF 2.0
+  packages/contracts         # events.ts + types.ts
+  e2e/cart.spec.ts
+</script>
+<h4>packages/contracts/src/index.ts</h4>
+<script type="text/plain">
+export type Platform = {
+  user: { id: string; name: string } | null;
+  navigate(to: string): void;
+};
+export type MountProps = { basePath: string; platform: Platform };
+export type Mounted = { update(p: MountProps): void; unmount(): void };
+export type MountFn = (el: HTMLElement, p: MountProps) => Mounted;
+
+export type ShopEvents = {
+  'cart:item-added': { sku: string; qty: number };
+  'cart:count-changed': { count: number };
+  'auth:logged-out': undefined;
+};
+export function emit<K extends keyof ShopEvents>(type: K, detail: ShopEvents[K]) {
+  window.dispatchEvent(new CustomEvent(type, { detail }));
+}
+export function on<K extends keyof ShopEvents>(type: K, fn: (d: ShopEvents[K]) => void) {
+  const l = (e: Event) => fn((e as CustomEvent<ShopEvents[K]>).detail);
+  window.addEventListener(type, l);
+  return () => window.removeEventListener(type, l);
+}
+</script>
+<h4>apps/cart/src/store.ts (cart's own "backend")</h4>
+<script type="text/plain">
+import { emit, on } from '@shoplite/contracts';
+
+type Line = { sku: string; qty: number };
+const KEY = 'cart:lines';
+
+export const read = (): Line[] => JSON.parse(localStorage.getItem(KEY) ?? '[]');
+const count = () => read().reduce((n, l) => n + l.qty, 0);
+
+function write(lines: Line[]) {
+  localStorage.setItem(KEY, JSON.stringify(lines));
+  emit('cart:count-changed', { count: count() });
+}
+
+export { count };
+
+// cart owns the reaction to "item added" events from anyone
+let started = false;
+export function startCartListener() {
+  if (started) return;                // the badge and page both call this
+  started = true;
+  on('cart:item-added', ({ sku, qty }) => {
+    const lines = read();
+    const line = lines.find((l) => l.sku === sku);
+    if (line) line.qty += qty; else lines.push({ sku, qty });
+    write(lines);
+  });
+}
+</script>
+<h4>apps/cart/src/Badge.tsx (exposed as ./Badge)</h4>
+<script type="text/plain">
+import { useEffect, useState } from 'react';
+import { on } from '@shoplite/contracts';
+import { count, startCartListener } from './store';
+
+export default function Badge({ onClick }: { onClick(): void }) {
+  const [n, setN] = useState(count);                 // read current value first (late subscriber fix)
+  useEffect(() => {
+    startCartListener();
+    return on('cart:count-changed', ({ count }) => setN(count));
+  }, []);
+  return <button className="cart_badge" onClick={onClick} aria-label={`Cart, ${n} items`}>🛒 {n}</button>;
+}
+</script>
+<h4>apps/cart/rsbuild.config.ts</h4>
+<script type="text/plain">
+import { defineConfig } from '@rsbuild/core';
+import { pluginReact } from '@rsbuild/plugin-react';
+import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
+
+export default defineConfig({
+  server: { port: 3002 },
+  output: { assetPrefix: 'auto' },
+  plugins: [
+    pluginReact(),
+    pluginModuleFederation({
+      name: 'cart',
+      exposes: { './mount': './src/mount.tsx', './Badge': './src/Badge.tsx' },
+      shared: {
+        react: { singleton: true },
+        'react-dom': { singleton: true },
+        '@shoplite/contracts': { singleton: true },
+      },
+    }),
+  ],
+});
+</script>
+<h4>apps/shell/public/mfe-manifest.json</h4>
+<script type="text/plain">
+{
+  "catalog": "http://localhost:3001/mf-manifest.json",
+  "cart": "http://localhost:3002/mf-manifest.json",
+  "account": "http://localhost:3003/mf-manifest.json"
+}
+</script>
+<h4>apps/shell/src/App.tsx</h4>
+<script type="text/plain">
+import { lazy, useMemo, useState } from 'react';
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { on, type Platform } from '@shoplite/contracts';
+import { loadMfe } from './federation';            // from module 10.3
+import { RemoteApp } from './RemoteApp';           // from module 9.3
+import { Boundary } from './Boundary';             // from module 18
+
+const loadCatalog = () => loadMfe<any>('catalog/mount');
+const loadCart    = () => loadMfe<any>('cart/mount');
+const loadAccount = () => loadMfe<any>('account/mount');
+const Badge = lazy(() => loadMfe<any>('cart/Badge'));
+
+function Shell() {
+  const navigate = useNavigate();
+  const [user, setUser] = useState<Platform['user']>({ id: '1', name: 'Ann' });
+  useState(() => on('auth:logged-out', () => { setUser(null); navigate('/'); }));
+  const platform = useMemo<Platform>(() => ({ user, navigate }), [user, navigate]);
+
+  const slot = (name: string, load: any, basePath: string) => (
+    <Boundary name={name} fallback={<p role="alert">{name} is unavailable.</p>}>
+      <RemoteApp load={load} props={{ basePath, platform }} />
+    </Boundary>
+  );
+
+  return (
+    <>
+      <header className="shell_header">
+        <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>ShopLite</a>
+        <Boundary name="cart-badge" fallback={<a href="/cart">Cart</a>}>
+          <Badge onClick={() => navigate('/cart')} />
+        </Boundary>
+      </header>
+      <main>
+        <Routes>
+          <Route path="/*" element={slot('catalog', loadCatalog, '/')} />
+          <Route path="/cart/*" element={slot('cart', loadCart, '/cart')} />
+          <Route path="/account/*" element={slot('account', loadAccount, '/account')} />
+        </Routes>
+      </main>
+    </>
+  );
+}
+
+export const App = () => <BrowserRouter><Shell /></BrowserRouter>;
+</script>
+<p class="muted">Note: the <code>Badge</code> lazy import needs a <code>Suspense</code> above it (put one inside <code>Boundary</code>), and <code>initFederation()</code> must finish before <code>App</code> renders (await it in <code>bootstrap.tsx</code>). The <code>useState(() =&gt; on(...))</code> line subscribes once; a <code>useEffect</code> with cleanup is the cleaner version — try refactoring it as an extra exercise.</p>
+<h4>e2e/cart.spec.ts</h4>
+<script type="text/plain">
+import { test, expect } from '@playwright/test';
+
+test('add to cart updates badge and cart page', async ({ page }) => {
+  await page.goto('http://localhost:3000/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Add' }).first().click();
+  await expect(page.getByRole('button', { name: /Cart, 1 items/ })).toBeVisible();
+  await page.getByRole('button', { name: /Cart/ }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+});
+
+test('shell survives a dead cart remote', async ({ page }) => {
+  await page.route('http://localhost:3002/**', (r) => r.abort());
+  await page.goto('http://localhost:3000/');
+  await expect(page.getByRole('link', { name: 'Cart' })).toBeVisible();   // badge fallback
+  await expect(page.getByRole('button', { name: 'Add' }).first()).toBeVisible(); // catalog still works
+});
+</script>
+<h4>Self-review checklist</h4>
+<ul>
+<li>Change a product name in catalog, restart only catalog: does the shell show it? (independent deploy)</li>
+<li>Network tab: one React download only? (singleton)</li>
+<li>Stop the cart server: does everything else work? (resilience)</li>
+<li>Can catalog import anything from cart? It must not (boundaries).</li>
+<li>Do any styles from one app leak to another? (CSS isolation)</li>
+</ul>
+</details>
+
+<h3>Stretch goals (pro level)</h3>
+<ol>
+<li>Move the manifest to a tiny server with a 10% canary for catalog (module 21.3).</li>
+<li>Add a per-MFE size budget in CI (<code>size-limit</code>).</li>
+<li>Rewrite the account app in Vue and expose a <code>mount</code> function — the shell must not change.</li>
+<li>Add SSR to the catalog with a Next.js zone under <code>/products</code> and link to it with <code>&lt;a&gt;</code>.</li>
+<li>Add a <code>BroadcastChannel</code> so logout in one tab logs out all tabs.</li>
+</ol>
+
+<!-- ============================== INTERVIEW ============================== -->
+
+<h2 id="interview">Interview questions (with short answers)</h2>
+<div class="ex"><b>Q1. What problem do microfrontends solve?</b><details><summary>Answer</summary><p>Organizational scaling: many teams delivering one frontend independently. Technical benefits (incremental migration, smaller builds) come second.</p></details></div>
+<div class="ex"><b>Q2. Compare Module Federation, single-spa, iframes and Web Components.</b><details><summary>Answer</summary><p>MF: runtime module loading + dependency sharing, best for same-framework SPAs. single-spa: lifecycle orchestration by route, best for multi-framework or migration, usually combined with import maps or MF. Iframes: strongest isolation, worst integration/UX. Web Components: framework-neutral contract and optional style isolation; not a loader by itself.</p></details></div>
+<div class="ex"><b>Q3. How do you share state between MFEs?</b><details><summary>Answer</summary><p>Mostly you don't. Use URL, props from the shell, events for notifications, and each MFE's own backend. Avoid a shared global store.</p></details></div>
+<div class="ex"><b>Q4. Explain <code>singleton</code> and <code>requiredVersion</code>.</b><details><summary>Answer</summary><p><code>singleton</code>: only one instance on the page (highest version). <code>requiredVersion</code>: semver range the consumer needs; mismatch warns, or throws with <code>strictVersion</code>. Needed for React and anything with module-level state or context.</p></details></div>
+<div class="ex"><b>Q5. How do you deploy and roll back an MFE?</b><details><summary>Answer</summary><p>Immutable versioned artifacts on a CDN, a runtime manifest per environment pointing to versions; deploy and rollback = change the pointer. Build once, promote across environments.</p></details></div>
+<div class="ex"><b>Q6. How do you avoid CSS conflicts?</b><details><summary>Answer</summary><p>Scoped styles (CSS Modules, prefixed Tailwind, CSS-in-JS with prefixes, Shadow DOM), no global selectors in remotes, design tokens via CSS custom properties from the shell.</p></details></div>
+<div class="ex"><b>Q7. What happens if a remote is down?</b><details><summary>Answer</summary><p>With good design: error boundary shows a fallback, retries for transient errors, the rest of the page works, the failure is reported with MFE name + version. Critical content should not depend on a fragile remote.</p></details></div>
+<div class="ex"><b>Q8. When would you NOT use microfrontends?</b><details><summary>Answer</summary><p>Small team, single product, performance-critical pages, or when separate linked apps already solve the problem.</p></details></div>
+<div class="ex"><b>Q9. How do you do microfrontends with Next.js App Router?</b><details><summary>Answer</summary><p>Multi-Zones: separate Next apps per path, combined by rewrites on one domain, cross-zone navigation with <code>&lt;a&gt;</code>. Use client-only runtime widgets for small horizontal pieces if needed.</p></details></div>
+<div class="ex"><b>Q10. How do you test across MFEs?</b><details><summary>Answer</summary><p>Unit and standalone tests per MFE, contract tests on mount props and events (typed contracts package), a small set of E2E journeys on a real environment, including failure simulations.</p></details></div>
+
+<!-- ============================== CHEAT SHEET ============================== -->
+
+<h2 id="cheatsheet">Cheat sheet</h2>
+<table>
+<tr><th>Decision</th><th>Default answer</th></tr>
+<tr><td>Should we do MFEs?</td><td>Only if multiple teams block each other or you need gradual migration</td></tr>
+<tr><td>How to split</td><td>Vertically, by business domain, one owner team each</td></tr>
+<tr><td>Composition</td><td>Links/zones first → server → Module Federation → iframes for untrusted</td></tr>
+<tr><td>Contract</td><td><code>mount(el, props) → { update, unmount }</code> + typed events + URL</td></tr>
+<tr><td>Shared</td><td>React/react-dom/router singletons; design system as a versioned package; tokens as CSS vars</td></tr>
+<tr><td>Routing</td><td>Shell owns first segment, MFE owns the rest via <code>basePath</code></td></tr>
+<tr><td>Auth</td><td>Shell owns it; HttpOnly cookies on one domain; or <code>getToken()</code></td></tr>
+<tr><td>Failure</td><td>Error boundary + timeout + retry + fallback per remote</td></tr>
+<tr><td>Deploy</td><td>Immutable versions, runtime manifest, rollback = pointer change</td></tr>
+<tr><td>Caching</td><td>Manifest/remoteEntry: no-cache. Hashed/versioned files: 1 year immutable</td></tr>
+<tr><td>Tests</td><td>Unit + standalone + contract; few E2E journeys</td></tr>
+<tr><td>Observability</td><td>Every error/metric tagged with MFE name + version</td></tr>
+</table>
+<h3>Common errors and fixes</h3>
+<table>
+<tr><th>Error</th><th>Fix</th></tr>
+<tr><td>Shared module is not available for eager consumption</td><td><code>index.js → import('./bootstrap')</code></td></tr>
+<tr><td>Invalid hook call / two Reacts</td><td>Share <code>react</code> and <code>react-dom</code> as singletons in host and every remote</td></tr>
+<tr><td>Remote chunks 404 from host origin</td><td><code>publicPath: 'auto'</code> (webpack) / <code>assetPrefix: 'auto'</code> (Rsbuild)</td></tr>
+<tr><td>CORS error loading remote</td><td>CDN sends <code>Access-Control-Allow-Origin</code> for the shell origin</td></tr>
+<tr><td>Unsatisfied version warning</td><td>Align versions to the platform range; don't mix majors in one share scope</td></tr>
+<tr><td>Context provider "missing" in remote</td><td>Library not shared as singleton → share it, or provide context inside the MFE</td></tr>
+<tr><td>Old version keeps loading after deploy</td><td>Manifest/remoteEntry cached → set <code>Cache-Control: no-cache</code></td></tr>
+<tr><td>Styles leak after navigating</td><td>Global CSS in a remote → scope it</td></tr>
+</table>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+<tr><td><b>Bounded context</b></td><td>A domain area with its own model and language (DDD); a good MFE boundary.</td></tr>
+<tr><td><b>Composition</b></td><td>Joining MFEs into one page: build, server, edge or client time.</td></tr>
+<tr><td><b>Container (MF)</b></td><td>The runtime object a remote exposes (<code>init</code>, <code>get</code>).</td></tr>
+<tr><td><b>ESI / SSI</b></td><td>Edge/Server Side Includes: HTML include directives resolved by CDN/web server.</td></tr>
+<tr><td><b>Exposes</b></td><td>The public modules of a federated remote.</td></tr>
+<tr><td><b>Fragment</b></td><td>A piece of HTML owned by a team, used in server composition.</td></tr>
+<tr><td><b>Host / Shell</b></td><td>The app that loads and arranges MFEs.</td></tr>
+<tr><td><b>Hydration</b></td><td>Attaching JS behavior to server-rendered HTML.</td></tr>
+<tr><td><b>Import map</b></td><td>Browser feature mapping bare module names to URLs.</td></tr>
+<tr><td><b>Manifest</b></td><td>Runtime list of which MFE version lives at which URL.</td></tr>
+<tr><td><b>Multi-Zones</b></td><td>Next.js pattern: several apps under one domain, split by path.</td></tr>
+<tr><td><b>Parcel</b></td><td>single-spa unit for mounting a component of one app in another.</td></tr>
+<tr><td><b>Remote</b></td><td>A build that exposes modules to hosts.</td></tr>
+<tr><td><b>Share scope</b></td><td>The pool where federated builds register and negotiate shared libraries.</td></tr>
+<tr><td><b>Singleton</b></td><td>Shared module allowed only once on a page.</td></tr>
+<tr><td><b>Strangler fig</b></td><td>Migration by routing slices of a legacy app to new apps until the old one disappears.</td></tr>
+<tr><td><b>Vertical / horizontal split</b></td><td>By page/route vs. by fragments on the same page.</td></tr>
+</table>
+
+<p class="muted" style="margin-top:48px">You finished the course. If you can build the capstone without opening the reference solution, explain every row of the cheat sheet, and answer the interview questions in your own words — you are at 100%.</p>
+</main>
+<script>
+// Render raw code blocks (<script type="text/plain">) as <pre><code>; "<\/" is the escaped closing tag.
+document.querySelectorAll('script[type="text/plain"]').forEach((s) => {
+  const pre = document.createElement('pre');
+  if (s.dataset.file) {
+    const f = document.createElement('div');
+    f.className = 'file';
+    f.textContent = s.dataset.file;
+    pre.appendChild(f);
+  }
+  const code = document.createElement('code');
+  code.textContent = s.textContent.replace(/<\\\//g, '</').replace(/^\n/, '').replace(/\s+$/, '');
+  pre.appendChild(code);
+  s.replaceWith(pre);
+});
+</script>
+<script>
+// Mark themes as completed; one checkbox in the nav and one on the heading, both keyed by the section id.
+const DONE_KEY = 'mfe-course-done-v1';
+let done;
+try { done = new Set(JSON.parse(localStorage.getItem(DONE_KEY)) || []); } catch (e) { done = new Set(); }
+const navIds = [...document.querySelectorAll('nav a[href^="#"]')].map(a => a.getAttribute('href').slice(1));
+const count = document.createElement('div');
+count.id = 'done-count';
+count.className = 'muted';
+document.querySelector('nav h2').after(count);
+const boxes = [];
+document.querySelectorAll('nav a[href^="#"], main h2[id]').forEach((el) => {
+  const id = el.id || el.getAttribute('href').slice(1);
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.className = 'done-chk';
+  cb.dataset.id = id;
+  cb.setAttribute('aria-label', `Completed: ${el.textContent.trim()}`);
+  if (el.tagName === 'A') {
+    const row = document.createElement('div');
+    row.className = 'nav-row';
+    el.before(row);
+    row.append(cb, el);
+  } else {
+    el.prepend(cb);
+  }
+  boxes.push(cb);
+});
+function render() {
+  boxes.forEach((cb) => {
+    cb.checked = done.has(cb.dataset.id);
+    cb.parentElement.classList.toggle('done', cb.checked);
+  });
+  count.textContent = `${navIds.filter(id => done.has(id)).length} / ${navIds.length} completed`;
+}
+document.addEventListener('change', (e) => {
+  if (!e.target.classList.contains('done-chk')) return;
+  if (e.target.checked) done.add(e.target.dataset.id); else done.delete(e.target.dataset.id);
+  localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+  render();
+});
+render();
+</script>
+</body>
+</html>

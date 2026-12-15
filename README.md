@@ -2,6 +2,8 @@
 
 Open `index.html` in a browser. Task ticks are saved in localStorage.
 
+Deep dive: `microfrontends-course.html` — a full microfrontends course (26 modules, exercises, capstone). Completed themes are saved in localStorage.
+
 ## Sections
 
 **Foundations**
