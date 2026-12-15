@@ -45,6 +45,11 @@ summary{cursor:pointer;color:var(--green);font-weight:600}
 .nav-row.done a{color:var(--green)}
 .done-chk{accent-color:var(--green);width:15px;height:15px;cursor:pointer;flex-shrink:0;margin:0}
 h2 .done-chk{width:20px;height:20px;margin-right:12px;vertical-align:-2px}
+.review-btn{background:none;border:0;padding:0 2px;cursor:pointer;font-size:14px;line-height:1;opacity:.3;filter:grayscale(1);flex-shrink:0}
+.review-btn:hover{opacity:.7}
+.review-btn[aria-pressed="true"]{opacity:1;filter:none}
+h2 .review-btn{font-size:18px;margin-right:10px;vertical-align:1px}
+.nav-row.review a{color:var(--yellow)}
 #done-count{margin:-6px 0 10px;font-size:12px}
 @media(max-width:900px){nav{display:none}main{margin-left:0;padding:24px}}
 </style>
@@ -1911,16 +1916,19 @@ document.querySelectorAll('script[type="text/plain"]').forEach((s) => {
 });
 </script>
 <script>
-// Mark themes as completed; one checkbox in the nav and one on the heading, both keyed by the section id.
+// Mark themes as completed or to review again; a checkbox and an eye button in the nav and on the heading, keyed by the section id.
 const DONE_KEY = 'mfe-course-done-v1';
-let done;
-try { done = new Set(JSON.parse(localStorage.getItem(DONE_KEY)) || []); } catch (e) { done = new Set(); }
+const REVIEW_KEY = 'mfe-course-review-v1';
+const load = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k)) || []); } catch (e) { return new Set(); } };
+const done = load(DONE_KEY);
+const review = load(REVIEW_KEY);
 const navIds = [...document.querySelectorAll('nav a[href^="#"]')].map(a => a.getAttribute('href').slice(1));
 const count = document.createElement('div');
 count.id = 'done-count';
 count.className = 'muted';
 document.querySelector('nav h2').after(count);
 const boxes = [];
+const eyes = [];
 document.querySelectorAll('nav a[href^="#"], main h2[id]').forEach((el) => {
   const id = el.id || el.getAttribute('href').slice(1);
   const cb = document.createElement('input');
@@ -1928,23 +1936,45 @@ document.querySelectorAll('nav a[href^="#"], main h2[id]').forEach((el) => {
   cb.className = 'done-chk';
   cb.dataset.id = id;
   cb.setAttribute('aria-label', `Completed: ${el.textContent.trim()}`);
+  const eye = document.createElement('button');
+  eye.type = 'button';
+  eye.className = 'review-btn';
+  eye.dataset.id = id;
+  eye.textContent = '👁';
+  eye.title = 'Review later';
+  eye.setAttribute('aria-label', `Review later: ${el.textContent.trim()}`);
   if (el.tagName === 'A') {
     const row = document.createElement('div');
     row.className = 'nav-row';
     el.before(row);
-    row.append(cb, el);
+    row.append(cb, eye, el);
   } else {
-    el.prepend(cb);
+    el.prepend(cb, eye);
   }
   boxes.push(cb);
+  eyes.push(eye);
 });
 function render() {
   boxes.forEach((cb) => {
     cb.checked = done.has(cb.dataset.id);
     cb.parentElement.classList.toggle('done', cb.checked);
   });
-  count.textContent = `${navIds.filter(id => done.has(id)).length} / ${navIds.length} completed`;
+  eyes.forEach((eye) => {
+    const on = review.has(eye.dataset.id);
+    eye.setAttribute('aria-pressed', on);
+    eye.parentElement.classList.toggle('review', on);
+  });
+  const toReview = navIds.filter(id => review.has(id)).length;
+  count.textContent = `${navIds.filter(id => done.has(id)).length} / ${navIds.length} completed` + (toReview ? ` · ${toReview} to review` : '');
 }
+document.addEventListener('click', (e) => {
+  const eye = e.target.closest('.review-btn');
+  if (!eye) return;
+  e.preventDefault(); // the heading eye sits inside a clickable h2 anchor area
+  if (review.has(eye.dataset.id)) review.delete(eye.dataset.id); else review.add(eye.dataset.id);
+  localStorage.setItem(REVIEW_KEY, JSON.stringify([...review]));
+  render();
+});
 document.addEventListener('change', (e) => {
   if (!e.target.classList.contains('done-chk')) return;
   if (e.target.checked) done.add(e.target.dataset.id); else done.delete(e.target.dataset.id);
